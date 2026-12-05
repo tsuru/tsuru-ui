@@ -47,6 +47,9 @@ const AppNextStepsAlert: FunctionComponent<AppNextStepsAlertProps> = ({
   const hasAclBind = app.serviceInstanceBinds?.some(
     (bind) => bind.service === "acl"
   );
+  const aclServiceAvailable = !!config.services?.some(
+    (s) => s.engine === "acl"
+  );
 
   const handleCreateAcl = async () => {
     const success = await acl.execute({
@@ -66,7 +69,8 @@ const AppNextStepsAlert: FunctionComponent<AppNextStepsAlertProps> = ({
 
   // Alerts are mutually exclusive - deploy alert has precedence
   const showDeployAlert = needsDeploy && !dismissed;
-  const showAclAlert = !needsDeploy && !hasAclBind && !dismissed;
+  const showAclAlert =
+    !needsDeploy && aclServiceAvailable && !hasAclBind && !dismissed;
 
   if (!showDeployAlert && !showAclAlert) {
     return null;
