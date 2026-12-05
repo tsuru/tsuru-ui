@@ -22,6 +22,7 @@ import {
 import { App } from "../../types/app";
 import config from "../../config";
 import { useCreateAndBindACL } from "../../hooks/acl";
+import { useServices } from "../../hooks/serviceInstance";
 
 type AppNextStepsAlertProps = {
   app: App;
@@ -42,10 +43,14 @@ const AppNextStepsAlert: FunctionComponent<AppNextStepsAlertProps> = ({
   const navigate = useNavigate();
   const [dismissed, setDismissed] = useState(false);
   const acl = useCreateAndBindACL();
+  const services = useServices();
 
   const needsDeploy = app.deploys === 0;
   const hasAclBind = app.serviceInstanceBinds?.some(
     (bind) => bind.service === "acl"
+  );
+  const aclServiceAvailable = !!services.value?.some(
+    (s) => s.service === "acl"
   );
 
   const handleCreateAcl = async () => {
@@ -66,7 +71,8 @@ const AppNextStepsAlert: FunctionComponent<AppNextStepsAlertProps> = ({
 
   // Alerts are mutually exclusive - deploy alert has precedence
   const showDeployAlert = needsDeploy && !dismissed;
-  const showAclAlert = !needsDeploy && !hasAclBind && !dismissed;
+  const showAclAlert =
+    !needsDeploy && aclServiceAvailable && !hasAclBind && !dismissed;
 
   if (!showDeployAlert && !showAclAlert) {
     return null;
