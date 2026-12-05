@@ -1,3 +1,4 @@
+import { ReactNode } from "react";
 import { createTheme } from "@mui/material/styles";
 import { Button, Tooltip } from "@mui/material";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
@@ -5,7 +6,7 @@ import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { materialDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 
 type ConsoleProps = {
-  children: string;
+  children: ReactNode;
   whiteSpace?: "pre";
   highlight?: string;
 };
@@ -26,7 +27,7 @@ const Console = (props: ConsoleProps) => {
   if (props.highlight) {
     const handleCopy = async () => {
       try {
-        await navigator.clipboard.writeText(props.children);
+        await navigator.clipboard.writeText(String(props.children));
         alert("Copied to clipboard!");
       } catch (err) {
         console.error("Failed to copy block: ", err);
@@ -36,7 +37,7 @@ const Console = (props: ConsoleProps) => {
     return (
       <div style={{ position: "relative" }}>
         <SyntaxHighlighter language={props.highlight} style={materialDark}>
-          {props.children}
+          {String(props.children)}
         </SyntaxHighlighter>
         <Tooltip title="Copy to clipboard">
           <Button

@@ -1,9 +1,15 @@
-import { Breadcrumbs, Button, ButtonGroup, Typography } from "@mui/material";
+import {
+  Alert,
+  Breadcrumbs,
+  Button,
+  ButtonGroup,
+  LinearProgress,
+  Typography,
+} from "@mui/material";
 import Link from "../../components/base/MuiLink";
 import { useNavigate, useParams } from "react-router-dom";
-import Subtitle from "../../components/base/Subtitle";
 import { useState } from "react";
-import Console from "../../components/base/Console";
+import DeployLogViewer from "../../components/deploys/DeployLogViewer";
 import DisplayError from "../../components/base/DisplayError";
 import { useAppStreamAction } from "../../hooks/app";
 import Title from "../../components/base/Title";
@@ -61,15 +67,22 @@ const AppStartView = () => {
         </>
       ) : (
         <>
-          <Subtitle>
-            {action.error && `Error starting app: ${params.name}`}
-            {action.value && `App ${params.name} started successfully!`}
-            {!action.value && !action.error && `Starting app ${params.name}...`}
-          </Subtitle>
-
-          <Console>{stream}</Console>
-          {action.error && <DisplayError error={action.error} />}
+          <Title>Starting app {params.name}</Title>
+          {action.loading && <LinearProgress sx={{ my: 2 }} />}
+          {action.error && (
+            <Alert severity="error" sx={{ my: 2 }}>
+              Error starting app {params.name}
+            </Alert>
+          )}
           {action.value && (
+            <Alert severity="success" sx={{ my: 2 }}>
+              App {params.name} started successfully!
+            </Alert>
+          )}
+
+          <DeployLogViewer log={stream} />
+          {action.error && <DisplayError error={action.error} />}
+          {!action.loading && (
             <Button
               variant="contained"
               sx={{ marginTop: "20px" }}
