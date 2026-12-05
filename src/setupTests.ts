@@ -3,10 +3,14 @@
 // expect(element).toHaveTextContent(/react/i)
 // learn more: https://github.com/testing-library/jest-dom
 import "@testing-library/jest-dom";
+import { TextDecoder, TextEncoder } from "util";
 
 import defaults from "./configDefaults";
 import { setConfigForTests } from "./configRuntime";
 import { setAuthSchemeForTests } from "./authSchemes";
+
+// react-router v7 needs these and the jsdom env in Jest 27 does not provide them.
+Object.assign(global, { TextDecoder, TextEncoder });
 
 // Tests never run the boot sequence, so seed the config with the built-in
 // defaults and the auth scheme with a plausible oidc one. A test that needs
