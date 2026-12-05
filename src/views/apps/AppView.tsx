@@ -72,14 +72,28 @@ const GrafanaIframe: FunctionComponent<{ src: string }> = ({ src }) => {
   );
 };
 
-const tabFromParams = (
+// Picks which tab to open from the tab name in the URL.
+function tabFromParams(
   tab: string | undefined,
   containsResourcesTab: boolean
-): AppTabValue => {
-  const defaultTab = containsResourcesTab ? "resources" : "info";
-  if (!tab || (tab === "resources" && !containsResourcesTab)) return defaultTab;
+): AppTabValue {
+  let defaultTab: AppTabValue = "info";
+  if (containsResourcesTab) {
+    defaultTab = "resources";
+  }
+
+  // The URL has no tab, so open the default one.
+  if (!tab) {
+    return defaultTab;
+  }
+
+  // The URL asks for the Resources tab, but it is hidden.
+  if (tab === "resources" && !containsResourcesTab) {
+    return defaultTab;
+  }
+
   return tab as AppTabValue;
-};
+}
 
 const AppView: FunctionComponent = () => {
   const theme = useTheme();
