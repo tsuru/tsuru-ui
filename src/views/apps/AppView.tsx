@@ -72,12 +72,23 @@ const GrafanaIframe: FunctionComponent<{ src: string }> = ({ src }) => {
   );
 };
 
+const tabFromParams = (
+  tab: string | undefined,
+  containsResourcesTab: boolean
+): AppTabValue => {
+  const defaultTab = containsResourcesTab ? "resources" : "info";
+  if (!tab || (tab === "resources" && !containsResourcesTab)) return defaultTab;
+  return tab as AppTabValue;
+};
+
 const AppView: FunctionComponent = () => {
   const theme = useTheme();
   const params = useParams();
   const appName = params.name as string;
 
-  const initialTab = (params.tab as AppTabValue) || "resources";
+  // No Grafana configured means the Resources tab would be an empty iframe.
+  const containsResourcesTab = !!config.grafanaURLForApp;
+  const initialTab = tabFromParams(params.tab, containsResourcesTab);
   const [currentTab, setCurrentTab] = useState<AppTabValue>(initialTab);
   const [refresh, setRefresh] = useState<number>(0);
   const app = useApp(appName, refresh);
@@ -85,11 +96,11 @@ const AppView: FunctionComponent = () => {
   useTitle(`App: ${appName}`);
 
   useEffect(() => {
-    const newTab = (params.tab as AppTabValue) || "resources";
+    const newTab = tabFromParams(params.tab, containsResourcesTab);
     if (appViewTabs[newTab]) {
       setCurrentTab((prev) => (newTab !== prev ? newTab : prev));
     }
-  }, [params.tab]);
+  }, [params.tab, containsResourcesTab]);
 
   const handleTabChange = (tab: AppTabValue) => {
     window.history.replaceState(
@@ -184,6 +195,7 @@ const AppView: FunctionComponent = () => {
             unitCount={app.value.units?.length}
             bindCount={bindCount}
             containsACLTab={containsACLTab}
+            containsResourcesTab={containsResourcesTab}
           />
         </Box>
       </Fade>
