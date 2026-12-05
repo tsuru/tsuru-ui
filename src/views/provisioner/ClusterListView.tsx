@@ -46,12 +46,12 @@ const ClusterListView: FunctionComponent<ClusterListViewProps> = () => {
       headerName: "Addresses",
       flex: 0.5,
       renderCell(params) {
-        if (params.row.addresses.length === 0) {
+        // the API sends null when a cluster has no addresses
+        const address = params.row.addresses?.[0];
+        if (!address) {
           return null;
         }
-        return (
-          <Link href={params.row.addresses[0]}>{params.row.addresses[0]}</Link>
-        );
+        return <Link href={address}>{address}</Link>;
       },
     },
 
