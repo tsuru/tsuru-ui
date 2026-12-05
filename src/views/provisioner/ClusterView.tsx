@@ -1,12 +1,19 @@
 import {
   Breadcrumbs,
   List,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
   ListItemButton,
   ListItemIcon,
   ListItemText,
   Typography,
 } from "@mui/material";
-import { Fragment, FunctionComponent } from "react";
+import { FunctionComponent } from "react";
 import Link from "../../components/base/MuiLink";
 import Loading from "../Loading";
 import WorkspacesIcon from "@mui/icons-material/Workspaces";
@@ -50,12 +57,7 @@ const ClusterView: FunctionComponent = () => {
     </ListItemButton>
   ));
 
-  const customDataElems = Object.keys(value.custom_data).map((key) => (
-    <Fragment key={key}>
-      <Subtitle>{key}</Subtitle>
-      <pre>{value.custom_data[key]}</pre>
-    </Fragment>
-  ));
+  const customData = Object.entries(value.custom_data || {});
 
   return (
     <>
@@ -69,14 +71,61 @@ const ClusterView: FunctionComponent = () => {
       <Subtitle>Provisioner</Subtitle>
       <span>{value.provisioner}</span>
 
-      <Subtitle>Addresses</Subtitle>
-      <List>{addressesElems}</List>
+      {addressesElems.length > 0 && (
+        <>
+          <Subtitle>Addresses</Subtitle>
+          <List>{addressesElems}</List>
+        </>
+      )}
 
-      <Subtitle>Pools</Subtitle>
-      <List>{poolsElems}</List>
+      {poolsElems.length > 0 && (
+        <>
+          <Subtitle>Pools</Subtitle>
+          <List>{poolsElems}</List>
+        </>
+      )}
 
-      <Title>Options (custom data)</Title>
-      {customDataElems}
+      {customData.length > 0 && (
+        <>
+          <Title>Options (custom data)</Title>
+          <TableContainer component={Paper}>
+            <Table size="small">
+              <TableHead>
+                <TableRow>
+                  <TableCell>Name</TableCell>
+                  <TableCell>Value</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {customData.map(([key, val]) => (
+                  <TableRow
+                    hover
+                    key={key}
+                    sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                  >
+                    <TableCell
+                      component="th"
+                      scope="row"
+                      sx={{ verticalAlign: "top", whiteSpace: "nowrap" }}
+                    >
+                      {key}
+                    </TableCell>
+                    <TableCell
+                      sx={{
+                        fontFamily: "monospace",
+                        whiteSpace: "pre-wrap",
+                        wordBreak: "break-all",
+                      }}
+                    >
+                      {val}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </>
+      )}
     </>
   );
 };

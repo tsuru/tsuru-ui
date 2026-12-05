@@ -1,6 +1,6 @@
 type Cluster = {
   name: string;
-  addresses: Array<string>;
+  addresses: Array<string> | null;
   provisioner: string;
   pools: Array<string>;
   custom_data: Record<string, string>;
