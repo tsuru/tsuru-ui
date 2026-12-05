@@ -1,4 +1,4 @@
-import { FunctionComponent, useState } from "react";
+import { Fragment, FunctionComponent, useState } from "react";
 import {
   Box,
   Collapse,
@@ -64,11 +64,18 @@ const Section: FunctionComponent<SectionProps> = ({
   const [expanded, setExpanded] = useState(defaultExpanded);
   const hasLines = section.lines.length > 0;
 
-  const content = section.lines
-    .map((line) =>
-      line.type === "arrow" ? `---> ${line.content}` : line.content
-    )
-    .join("\n");
+  // Mirrors tsuru-client's colored stream: actions get a bold green arrow.
+  const content = section.lines.map((line, i) => (
+    <Fragment key={i}>
+      {i > 0 && "\n"}
+      {line.type === "arrow" && (
+        <Box component="span" sx={{ color: "success.light", fontWeight: 700 }}>
+          →{" "}
+        </Box>
+      )}
+      {line.content}
+    </Fragment>
+  ));
 
   return (
     <Box>
