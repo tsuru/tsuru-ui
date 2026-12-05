@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  NODE_VERSION: "22"
+  NODE_VERSION: "26"
   IMAGE_REPO: docker.io/tsuru/tsuru-ui
 
 jobs:
