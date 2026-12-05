@@ -1,6 +1,5 @@
 import { Fetcher } from "../contexts/auth";
 import { AppLogFilter, AppLogLine } from "../types/app";
-import streamValues from "stream-json/streamers/StreamValues";
 
 const streamerBufferSize = 200;
 
@@ -21,6 +20,25 @@ const processFake: any = {
 window.process = processFake;
 
 let uniqueID = 0;
+
+// tsuru writes each log batch as one JSON array per line, plus blank
+// keep-alive lines. Returns the parsed batches and the unfinished last line.
+export const parseJSONLines = (
+  text: string
+): { batches: AppLogLine[][]; rest: string } => {
+  const lines = text.split("\n");
+  const rest = lines.pop() ?? "";
+  const batches: AppLogLine[][] = [];
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    try {
+      batches.push(JSON.parse(line));
+    } catch (err) {
+      console.info("Error parsing log line", err);
+    }
+  }
+  return { batches, rest };
+};
 
 class Streamer {
   abortController: AbortController | null;
@@ -121,23 +139,11 @@ class Streamer {
       signal: this.abortController.signal,
     });
     if (!response.body) return;
-    const reader = response.body.getReader();
-    const p = streamValues.withParser();
+    const reader = response.body
+      .pipeThrough(new TextDecoderStream())
+      .getReader();
     this.buffer = [];
-    p.on("data", (data) => {
-      for (const item of data.value) {
-        uniqueID++;
-        item.id = uniqueID;
-        if (this.buffer.length > streamerBufferSize) {
-          this.buffer.shift();
-        }
-        this.buffer.push(item);
-      }
-    });
-
-    p.on("error", (err) => {
-      console.info("Error", err.stack);
-    });
+    let pending = "";
 
     while (true) {
       const { value, done } = await reader.read();
@@ -145,7 +151,16 @@ class Streamer {
         break;
       }
 
-      p.write(value);
+      const { batches, rest } = parseJSONLines(pending + value);
+      pending = rest;
+      for (const item of batches.flat()) {
+        uniqueID++;
+        item.id = uniqueID;
+        if (this.buffer.length > streamerBufferSize) {
+          this.buffer.shift();
+        }
+        this.buffer.push(item);
+      }
     }
   }
 
