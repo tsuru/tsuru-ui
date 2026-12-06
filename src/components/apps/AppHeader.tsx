@@ -137,7 +137,13 @@ const AppHeader: FunctionComponent<AppHeaderProps> = ({ app }) => {
           </Avatar>
 
           <Box>
-            <Stack direction="row" spacing={0.5} alignItems="center">
+            <Stack
+              direction="row"
+              spacing={0.5}
+              alignItems="center"
+              flexWrap="wrap"
+              useFlexGap
+            >
               <Typography variant="subtitle1" fontWeight={700}>
                 {app.name}
               </Typography>
@@ -198,7 +204,13 @@ const AppHeader: FunctionComponent<AppHeaderProps> = ({ app }) => {
         </Stack>
 
         {/* Right side - Info and Actions */}
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack
+          direction="row"
+          spacing={1}
+          alignItems="center"
+          flexWrap="wrap"
+          useFlexGap
+        >
           <Box
             sx={{
               textAlign: "center",

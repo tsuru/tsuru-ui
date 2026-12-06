@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { ThemeProvider } from "@mui/material/styles";
 
@@ -7,10 +7,10 @@ import Box from "@mui/material/Box";
 import TsuruToolbar from "./components/base/TsuruToolbar";
 import TsuruRouter from "./views/router";
 import TsuruSidebar from "./components/base/TsuruSidebar";
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter, useLocation } from "react-router-dom";
 import config from "./config";
 import { AuthContextProvider } from "./contexts/auth";
-import { CssBaseline, styled } from "@mui/material";
+import { CssBaseline, styled, useMediaQuery, useTheme } from "@mui/material";
 import { createMaterialTheme } from "./style";
 import { ThemeModeProvider, useThemeMode } from "./contexts/themeMode";
 
@@ -45,6 +45,8 @@ const MainBox = styled("main", {
   expanded?: boolean;
 }>(({ expanded }) => ({
   flexGrow: 1,
+  // Lets wide content shrink instead of pushing the page sideways.
+  minWidth: 0,
   paddingTop: "70px",
   paddingLeft: "10px",
   paddingRight: "10px",
@@ -56,6 +58,11 @@ const MainBox = styled("main", {
 
 const AppContent = () => {
   const [sideBarOpen, setSideBarOpenState] = useState(sideBarOpenOnBoot);
+  // On small screens the sidebar is an overlay, closed until asked for.
+  const isMobile = useMediaQuery(useTheme().breakpoints.down("md"));
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const location = useLocation();
+  useEffect(() => setMobileOpen(false), [location.pathname]);
 
   const setSideBarOpen = (b: boolean) => {
     window.localStorage.tsuruSideBarOpen = b;
@@ -67,10 +74,16 @@ const AppContent = () => {
       <CssBaseline />
       <TsuruToolbar
         onMenuClick={() => {
-          setSideBarOpen(!sideBarOpen);
+          if (isMobile) setMobileOpen(!mobileOpen);
+          else setSideBarOpen(!sideBarOpen);
         }}
       />
-      <TsuruSidebar expanded={sideBarOpen} />
+      <TsuruSidebar
+        expanded={isMobile || sideBarOpen}
+        mobile={isMobile}
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+      />
       <MainBox expanded={sideBarOpen}>
         <TsuruRouter />
       </MainBox>
