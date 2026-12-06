@@ -110,18 +110,10 @@ const TableAppList = ({ rows }: { rows: Array<AppResume> }) => {
             pageSize: 100,
           },
         },
-        columns: {
-          columnVisibilityModel: {
-            expires_at: false,
-            created_at: false,
-            last_access: false,
-            roles: false,
-          },
-        },
         sorting: {
           sortModel: [
             {
-              field: "id",
+              field: "name",
               sort: "asc",
             },
           ],

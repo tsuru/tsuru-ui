@@ -100,14 +100,16 @@ const AppsDashboard: FunctionComponent = () => {
         direction="row"
         useFlexGap
         spacing={2}
+        flexWrap="wrap"
         sx={{ paddingBottom: "10px" }}
       >
         <Button
           href={config.prefix + "/apps/_create"}
           variant="contained"
           size="small"
+          startIcon={<Add />}
         >
-          <Add /> Create
+          Create
         </Button>
 
         <TextField
@@ -118,7 +120,7 @@ const AppsDashboard: FunctionComponent = () => {
           fullWidth
           size="small"
           autoFocus
-          sx={{ flex: 1 }}
+          sx={{ flex: "1 0 140px" }}
           onChange={debounce(onSearchChanged, 500)}
         />
 
@@ -139,7 +141,7 @@ const AppsDashboard: FunctionComponent = () => {
               setGroupBy(value);
               replaceHistory(searchText, value, visualization);
             }}
-            sx={{ flex: 0.15 }}
+            sx={{ flex: { xs: 1, sm: "none" }, minWidth: 180 }}
             size="small"
             variant="outlined"
           >
@@ -334,10 +336,12 @@ const AppChangeVisualizationButtonGroup = ({
   onChange: (v: string) => void;
 }) => {
   return (
-    <ButtonGroup variant="contained" aria-label="Basic button group">
+    <ButtonGroup variant="contained" aria-label="View mode">
       <Button
         variant={visualization === "cards" ? "contained" : "outlined"}
         size="small"
+        aria-label="Cards view"
+        aria-pressed={visualization === "cards"}
         onClick={() => onChange("cards")}
       >
         <Apps />
@@ -345,6 +349,8 @@ const AppChangeVisualizationButtonGroup = ({
       <Button
         variant={visualization === "list" ? "contained" : "outlined"}
         size="small"
+        aria-label="List view"
+        aria-pressed={visualization === "list"}
         onClick={() => onChange("list")}
       >
         <List />
