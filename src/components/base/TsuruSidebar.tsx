@@ -29,6 +29,10 @@ export const drawerClosedWidth = 70;
 
 type TsuruSidebarProps = {
   expanded: boolean;
+  // mobile: render as a temporary overlay controlled by open/onClose.
+  mobile?: boolean;
+  open?: boolean;
+  onClose?: () => void;
 };
 
 // ---- NavLink ----
@@ -122,15 +126,22 @@ const SectionHeader: FunctionComponent<SectionHeaderProps> = ({
 
 // ---- TsuruSidebar ----
 
-const TsuruSidebar: FunctionComponent<TsuruSidebarProps> = ({ expanded }) => {
+const TsuruSidebar: FunctionComponent<TsuruSidebarProps> = ({
+  expanded,
+  mobile,
+  open,
+  onClose,
+}) => {
   const transition = "width 325ms cubic-bezier(0.4, 0, 0.6, 1) 0ms";
 
   return (
     <Box component="nav">
       <Drawer
-        variant="permanent"
+        variant={mobile ? "temporary" : "permanent"}
+        open={mobile ? open : true}
+        onClose={onClose}
         sx={{
-          width: expanded ? drawerWidth : drawerClosedWidth,
+          width: mobile ? 0 : expanded ? drawerWidth : drawerClosedWidth,
           whiteSpace: "nowrap",
           overflow: "hidden",
           transition,
