@@ -25,6 +25,8 @@ type DeployLogViewerProps = {
 const LogContainer = styled(Box)(({ theme }) => ({
   borderRadius: theme.shape.borderRadius,
   overflow: "hidden",
+  // Console's <pre> keeps the browser default margin, which detaches it from the section header
+  "& pre": { margin: 0 },
 }));
 
 const SectionHeader = styled(Box, {
