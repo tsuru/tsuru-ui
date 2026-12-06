@@ -17,7 +17,7 @@ import {
   ErrorOutline,
   Settings,
 } from "@mui/icons-material";
-import Console from "../base/Console";
+import DeployLogViewer from "../deploys/DeployLogViewer";
 
 export type StreamOperation = "add" | "edit" | "delete";
 
@@ -165,7 +165,7 @@ const EnvVarsStreamDialog: FunctionComponent<EnvVarsStreamDialogProps> = ({
               Output:
             </Typography>
             <Box ref={consoleBoxRef} sx={{ maxHeight: 400, overflowY: "auto" }}>
-              <Console>{stream}</Console>
+              <DeployLogViewer log={stream} />
             </Box>
           </Box>
         )}
