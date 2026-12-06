@@ -25,7 +25,9 @@ import Link from "./MuiLink";
 import { useLocation } from "react-router-dom";
 
 export const drawerWidth = 230;
-export const drawerClosedWidth = 70;
+// 64 = 8px margin + 12px padding + 24px icon, mirrored: centers the icon and
+// keeps it under the toolbar hamburger (center at 32px) in both states.
+export const drawerClosedWidth = 64;
 
 type TsuruSidebarProps = {
   expanded: boolean;
