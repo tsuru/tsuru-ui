@@ -11,15 +11,16 @@ function humanDate(timestamp: string): string {
   return moment(timestamp).format("MMMM Do YYYY, h:mm:ss a");
 }
 
+// d is in milliseconds.
 function humanSince(d: number) {
   // Allow deviation no more than 2 seconds(excluded) to tolerate machine time
   // inconsistence, it can be considered as almost now.
-  if (d < -1) {
+  if (d < -1000) {
     return "<invalid>";
   } else if (d < 0) {
     return "0s";
-  } else if (d < 60 * 2) {
-    return d + "s";
+  } else if (d < 2 * 60 * 1000) {
+    return Math.floor(d / 1000) + "s";
   }
   var minutes = Math.floor(d / (60 * 1000));
   if (minutes < 10) {

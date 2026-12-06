@@ -8,7 +8,7 @@ import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
 import { Button, Tooltip } from "@mui/material";
 import { EnvironmentVar } from "../../types/provisioner";
-import Link from "../base/JoyLink";
+import Link from "../base/MuiLink";
 
 type CopyToClipboardProps = {
   copied: boolean;

@@ -3,7 +3,7 @@ import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
-import Link from "../base/JoyLink";
+import Link from "../base/MuiLink";
 import { CardActionArea, Chip } from "@mui/material";
 
 type ServiceInstanceCardProps = {

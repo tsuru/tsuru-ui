@@ -2,7 +2,7 @@ import { FunctionComponent } from "react";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Typography from "@mui/material/Typography";
-import Link from "../base/JoyLink";
+import Link from "../base/MuiLink";
 import config from "../../config";
 import { Chip, useTheme, alpha, CardActionArea } from "@mui/material";
 

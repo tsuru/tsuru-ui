@@ -15,7 +15,7 @@ import DisplayError from "../../components/base/DisplayError";
 import { usePlatforms } from "../../hooks/provisioner";
 import { useTitle } from "react-use";
 import config from "../../config";
-import Link from "../../components/base/JoyLink";
+import Link from "../../components/base/MuiLink";
 
 const PlatformListView: FunctionComponent = () => {
   const [searchText, setSearchText] = useState<string>("");
