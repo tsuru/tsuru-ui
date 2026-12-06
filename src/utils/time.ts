@@ -59,6 +59,11 @@ function humanSince(d: number) {
   return Math.floor(hours / (24 * 365)) + "y";
 }
 
-export { humanDate };
+// Compact timestamp for dense log tables; humanDate() goes in the tooltip.
+function logTimestamp(timestamp: string): string {
+  return moment(timestamp).format("MM-DD HH:mm:ss");
+}
+
+export { humanDate, logTimestamp };
 const time = { humanDuration, humanSince, humanDateWithWeek };
 export default time;

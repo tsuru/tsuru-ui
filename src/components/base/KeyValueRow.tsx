@@ -28,7 +28,7 @@ const KeyValueRow: FunctionComponent<KeyValueRowProps> = ({
         {label}
       </Typography>
       <Stack direction="row" alignItems="center" spacing={0.5}>
-        <Typography variant="body2" fontWeight={500}>
+        <Typography variant="body2" fontWeight={500} component="div">
           {value}
         </Typography>
         {copyable && (
