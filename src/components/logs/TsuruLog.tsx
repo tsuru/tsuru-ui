@@ -17,7 +17,7 @@ import {
   createTheme,
   styled,
 } from "@mui/material";
-import { humanDate } from "../../utils/time";
+import { humanDate, logTimestamp } from "../../utils/time";
 import Streamer from "../../logStreamers/app";
 import config from "../../config";
 import { Job } from "../../types/jobs";
@@ -39,16 +39,21 @@ const LogTableRow = styled(TableRow)<TableRowProps>(() => ({
   ":hover td": {
     backgroundColor: darkTheme.palette.primary.contrastText,
   },
-  td: {
+  "td, th": {
     fontSize: "11px",
     fontFamily: "Monospace",
     color: darkTheme.palette.text.primary,
     borderBottomColor: darkTheme.palette.background.paper,
   },
+  th: {
+    backgroundColor: darkTheme.palette.background.default,
+    color: darkTheme.palette.text.secondary,
+  },
 }));
 
 const DateLogTableCell = styled(TableCell)<TableCellProps>(() => ({
-  width: "210px",
+  width: "120px",
+  whiteSpace: "nowrap",
 }));
 
 const MessageLogTableCell = styled(TableCell)<TableCellProps>(() => ({
@@ -205,17 +210,19 @@ const TsuruLog: FunctionComponent<TsuruLogProps> = (props) => {
           {streaming ? "Stop following logs to scroll" : "Follow logs"}
         </Button>
 
-        <Button
-          size="small"
-          variant="outlined"
-          color="primary"
-          sx={{ marginLeft: "5px" }}
-          href={cloudProviderLog}
-          target="_blank"
-          disabled={!cloudProviderLog}
-        >
-          View logs on Cloud Provider
-        </Button>
+        {cloudProviderLog && (
+          <Button
+            size="small"
+            variant="outlined"
+            color="primary"
+            sx={{ marginLeft: "5px" }}
+            href={cloudProviderLog}
+            target="_blank"
+            disabled={!cloudProviderLog}
+          >
+            View logs on Cloud Provider
+          </Button>
+        )}
       </div>
 
       {filteredLines.length > 0 && (
@@ -234,7 +241,7 @@ const TsuruLog: FunctionComponent<TsuruLogProps> = (props) => {
             ref={tableRef}
           >
             <TableHead>
-              <TableRow>
+              <LogTableRow>
                 <DateLogTableCell
                   component="th"
                   scope="header"
@@ -245,7 +252,7 @@ const TsuruLog: FunctionComponent<TsuruLogProps> = (props) => {
                 <MessageLogTableCell component="th" scope="header">
                   MESSAGE
                 </MessageLogTableCell>
-              </TableRow>
+              </LogTableRow>
             </TableHead>
             <TableBody>
               {filteredLines.map((line) => (
@@ -255,7 +262,9 @@ const TsuruLog: FunctionComponent<TsuruLogProps> = (props) => {
                     scope="row"
                     sx={{ paddingLeft: "10px" }}
                   >
-                    {humanDate(line.Date)}
+                    <span title={humanDate(line.Date)}>
+                      {logTimestamp(line.Date)}
+                    </span>
                   </DateLogTableCell>
                   <MessageLogTableCell component="td" scope="row">
                     {!appLogFilter.source &&

@@ -34,7 +34,6 @@ const tabConfigs: TabConfig<AppTabValue>[] = [
 type AppTabsProps = {
   value: AppTabValue;
   onChange: (value: AppTabValue) => void;
-  unitCount?: number;
   bindCount?: number;
   containsACLTab?: boolean;
   containsResourcesTab?: boolean;
@@ -43,13 +42,11 @@ type AppTabsProps = {
 const AppTabs: FunctionComponent<AppTabsProps> = ({
   value,
   onChange,
-  unitCount,
   bindCount,
   containsACLTab,
   containsResourcesTab = true,
 }) => {
   const badgeCounts: Partial<Record<AppTabValue, number>> = {};
-  if (unitCount !== undefined) badgeCounts.units = unitCount;
   if (bindCount !== undefined) badgeCounts.binds = bindCount;
 
   const tabs: TabConfig<AppTabValue>[] = [...tabConfigs];

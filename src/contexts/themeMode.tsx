@@ -16,7 +16,11 @@ const ThemeModeContext = createContext<ThemeModeContextType>({
 
 function getInitialMode(): ThemeMode {
   const stored = localStorage.getItem(STORAGE_KEY);
-  return stored === "dark" ? "dark" : "light";
+  if (stored === "dark" || stored === "light") return stored;
+  // No explicit choice yet: follow the OS preference.
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
 }
 
 export function ThemeModeProvider({ children }: { children: ReactNode }) {

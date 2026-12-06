@@ -16,7 +16,7 @@ import {
   createTheme,
   styled,
 } from "@mui/material";
-import { humanDate } from "../../utils/time";
+import { humanDate, logTimestamp } from "../../utils/time";
 import Streamer from "../../logStreamers/rpaas";
 import { RPaasLogFilter } from "../../types/rpaas";
 import config from "../../config";
@@ -39,16 +39,21 @@ const LogTableRow = styled(TableRow)<TableRowProps>(() => ({
   ":hover td": {
     backgroundColor: darkTheme.palette.primary.contrastText,
   },
-  td: {
+  "td, th": {
     fontSize: "11px",
     fontFamily: "Monospace",
     color: darkTheme.palette.text.primary,
     borderBottomColor: darkTheme.palette.background.paper,
   },
+  th: {
+    backgroundColor: darkTheme.palette.background.default,
+    color: darkTheme.palette.text.secondary,
+  },
 }));
 
 const DateLogTableCell = styled(TableCell)<TableCellProps>(() => ({
-  width: "200px",
+  width: "120px",
+  whiteSpace: "nowrap",
 }));
 
 const MessageLogTableCell = styled(TableCell)<TableCellProps>(() => ({
@@ -197,17 +202,19 @@ const RPaasLog: FunctionComponent<RPaasLogProps> = (props) => {
           {streaming ? "Stop following logs to scroll" : "Follow logs"}
         </Button>
 
-        <Button
-          size="small"
-          variant="outlined"
-          color="primary"
-          sx={{ marginLeft: "5px" }}
-          href={cloudProviderLog}
-          target="_blank"
-          disabled={!cloudProviderLog}
-        >
-          View logs on Cloud Provider
-        </Button>
+        {cloudProviderLog && (
+          <Button
+            size="small"
+            variant="outlined"
+            color="primary"
+            sx={{ marginLeft: "5px" }}
+            href={cloudProviderLog}
+            target="_blank"
+            disabled={!cloudProviderLog}
+          >
+            View logs on Cloud Provider
+          </Button>
+        )}
       </div>
 
       {filteredLines.length > 0 && (
@@ -226,20 +233,22 @@ const RPaasLog: FunctionComponent<RPaasLogProps> = (props) => {
             ref={tableRef}
           >
             <TableHead>
-              <TableRow>
+              <LogTableRow>
                 <DateLogTableCell component="th" scope="header">
                   TIMESTAMP
                 </DateLogTableCell>
                 <MessageLogTableCell component="th" scope="header">
                   MESSAGE
                 </MessageLogTableCell>
-              </TableRow>
+              </LogTableRow>
             </TableHead>
             <TableBody>
               {filteredLines.map((line) => (
                 <LogTableRow hover key={line.id}>
                   <DateLogTableCell component="td" scope="row">
-                    {humanDate(line.date)}
+                    <span title={humanDate(line.date)}>
+                      {logTimestamp(line.date)}
+                    </span>
                   </DateLogTableCell>
                   <MessageLogTableCell component="td" scope="row">
                     {!filter.pod && (

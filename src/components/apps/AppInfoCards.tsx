@@ -5,10 +5,10 @@ import {
   Stack,
   Chip,
   Link as MuiLink,
-  Grid,
   alpha,
   useTheme,
   Divider,
+  Tooltip,
 } from "@mui/material";
 import {
   Public,
@@ -24,7 +24,6 @@ import {
 import { App } from "../../types/app";
 import Link from "../base/MuiLink";
 import config from "../../config";
-import AppProcessList from "./AppProcessList";
 import MetadataKeyValue from "../metadata/MetadataKeyValue";
 import AppAutoscaleList from "./AppAutoscaleList";
 import CodeBlock from "../base/CodeBlock";
@@ -49,15 +48,16 @@ const AppInfoCards: FunctionComponent<AppInfoCardsProps> = ({ app }) => {
     address.startsWith("http") ? address : `http://${address}`;
 
   return (
-    <Grid container spacing={2.5}>
+    <Box
+      sx={{
+        columns: { xs: 1, md: 2 },
+        columnGap: 2.5,
+        "& > *": { breakInside: "avoid", mb: 2.5 },
+      }}
+    >
       {/* External Addresses */}
       {app.deploys > 0 && (
-        <Grid
-          size={{
-            xs: 12,
-            md: 6,
-          }}
-        >
+        <Box>
           <InfoCard
             title="External Addresses"
             icon={<Public fontSize="small" />}
@@ -90,12 +90,23 @@ const AppInfoCards: FunctionComponent<AppInfoCardsProps> = ({ app }) => {
                     >
                       {addr}
                     </MuiLink>
-                    <Chip
-                      label={router.status}
-                      size="small"
-                      color={router.status === "ready" ? "success" : "warning"}
-                      variant="outlined"
-                    />
+                    <Tooltip
+                      title={
+                        router.status === "ready"
+                          ? ""
+                          : router["status-detail"] ||
+                            "The router is still being set up for this app; the address may not respond yet."
+                      }
+                    >
+                      <Chip
+                        label={router.status}
+                        size="small"
+                        color={
+                          router.status === "ready" ? "success" : "warning"
+                        }
+                        variant="outlined"
+                      />
+                    </Tooltip>
                   </Box>
                 ))
               )}
@@ -143,38 +154,18 @@ const AppInfoCards: FunctionComponent<AppInfoCardsProps> = ({ app }) => {
               </Box>
             </Stack>
           </InfoCard>
-        </Grid>
+        </Box>
       )}
       {/* Workload Info */}
-      <Grid
-        size={{
-          xs: 12,
-          md: 6,
-        }}
-      >
+      <Box>
         <InfoCard title="Workload" icon={<Storage fontSize="small" />}>
           <Stack divider={<Divider />}>
-            {app.platform && (
-              <KeyValueRow
-                label="Platform"
-                value={
-                  <Link href={(config.platformGuides || {})[app.platform]}>
-                    {app.platform}
-                  </Link>
-                }
-              />
-            )}
             {app.cluster && (
               <KeyValueRow
                 label="Cluster"
                 value={
                   <Stack direction="row" spacing={1}>
-                    <Chip
-                      label={app.cluster}
-                      size="small"
-                      variant="outlined"
-                      color="secondary"
-                    />
+                    <Chip label={app.cluster} size="small" variant="outlined" />
                   </Stack>
                 }
               />
@@ -189,27 +180,22 @@ const AppInfoCards: FunctionComponent<AppInfoCardsProps> = ({ app }) => {
               }
             />
 
-            {Object.keys(planByProcess).length > 0 ? (
-              <>
-                <AppProcessList
-                  plan={app.plan.name}
-                  planByProcess={planByProcess}
+            <KeyValueRow label="Plan" value={app.plan.name} />
+            {Object.keys(planByProcess)
+              .sort()
+              .map((process) => (
+                <KeyValueRow
+                  key={process}
+                  label={`Plan for "${process}" process`}
+                  value={planByProcess[process]}
                 />
-              </>
-            ) : (
-              <KeyValueRow label="Plan" value={app.plan.name} />
-            )}
+              ))}
           </Stack>
         </InfoCard>
-      </Grid>
+      </Box>
       {/* Internal Addresses */}
       {app.internalAddresses && app.internalAddresses.length > 0 && (
-        <Grid
-          size={{
-            xs: 12,
-            md: 6,
-          }}
-        >
+        <Box>
           <InfoCard
             title="Internal Addresses"
             icon={<Dns fontSize="small" />}
@@ -266,16 +252,11 @@ const AppInfoCards: FunctionComponent<AppInfoCardsProps> = ({ app }) => {
               ))}
             </Stack>
           </InfoCard>
-        </Grid>
+        </Box>
       )}
       {/* Autoscale */}
       {app.autoscale && app.autoscale.length > 0 && (
-        <Grid
-          size={{
-            xs: 12,
-            md: 6,
-          }}
-        >
+        <Box>
           <InfoCard
             title="Autoscale"
             icon={<Speed fontSize="small" />}
@@ -283,15 +264,10 @@ const AppInfoCards: FunctionComponent<AppInfoCardsProps> = ({ app }) => {
           >
             <AppAutoscaleList app={app.name} autoscale={app.autoscale} />
           </InfoCard>
-        </Grid>
+        </Box>
       )}
       {/* Ownership */}
-      <Grid
-        size={{
-          xs: 12,
-          md: 6,
-        }}
-      >
+      <Box>
         <InfoCard title="Ownership" icon={<People fontSize="small" />}>
           <Stack divider={<Divider />}>
             {app.description && (
@@ -354,10 +330,10 @@ const AppInfoCards: FunctionComponent<AppInfoCardsProps> = ({ app }) => {
             />
           </Stack>
         </InfoCard>
-      </Grid>
+      </Box>
       {/* Metadata */}
       {hasMetadata && (
-        <Grid size={6}>
+        <Box>
           <InfoCard
             title="Metadata"
             icon={<Info fontSize="small" />}
@@ -382,15 +358,10 @@ const AppInfoCards: FunctionComponent<AppInfoCardsProps> = ({ app }) => {
                 </Box>
               )}
           </InfoCard>
-        </Grid>
+        </Box>
       )}
       {/* Environment Variables */}
-      <Grid
-        size={{
-          xs: 12,
-          md: 6,
-        }}
-      >
+      <Box>
         <InfoCard
           title="Environment Variables"
           icon={<Code fontSize="small" />}
@@ -409,21 +380,16 @@ const AppInfoCards: FunctionComponent<AppInfoCardsProps> = ({ app }) => {
             </Link>
           </Box>
         </InfoCard>
-      </Grid>
+      </Box>
       {/* Outbound IPs */}
       {config.outBoundIPs && app.cluster && (
-        <Grid
-          size={{
-            xs: 12,
-            md: 6,
-          }}
-        >
+        <Box>
           <InfoCard title="Outbound IPs" icon={<Code fontSize="small" />}>
             <OutboundIPsCard app={app} />
           </InfoCard>
-        </Grid>
+        </Box>
       )}
-    </Grid>
+    </Box>
   );
 };
 

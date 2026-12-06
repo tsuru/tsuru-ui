@@ -95,6 +95,8 @@ const AppHeader: FunctionComponent<AppHeaderProps> = ({ app }) => {
   const grafanaURL = config.grafanaURLForApp?.(app, false);
   const grafanaLongTerm = config.grafanaLongTermURLForApp?.(app);
   const cloudProviderLogsLink = config.cloudProviderLogsForAppUnit?.(app);
+  const hasMoreMenu =
+    !isStopped || !!grafanaURL || !!grafanaLongTerm || !!cloudProviderLogsLink;
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
@@ -166,6 +168,14 @@ const AppHeader: FunctionComponent<AppHeaderProps> = ({ app }) => {
                   label={app.platform}
                   size="small"
                   variant="outlined"
+                  {...(config.platformGuides?.[app.platform] && {
+                    component: "a",
+                    href: config.platformGuides[app.platform],
+                    target: "_blank",
+                    rel: "noopener",
+                    clickable: true,
+                    title: `${app.platform} platform guide`,
+                  })}
                   sx={{
                     fontWeight: 500,
                     height: 20,
@@ -177,7 +187,6 @@ const AppHeader: FunctionComponent<AppHeaderProps> = ({ app }) => {
                 label={app.pool}
                 size="small"
                 variant="outlined"
-                color="secondary"
                 sx={{
                   fontWeight: 500,
                   height: 20,
@@ -341,82 +350,91 @@ const AppHeader: FunctionComponent<AppHeaderProps> = ({ app }) => {
             </>
           )}
 
-          <Tooltip title="More">
-            <Button
-              variant="outlined"
-              size="small"
-              endIcon={<KeyboardArrowDown sx={{ fontSize: 14 }} />}
-              onClick={(e) => setMoreMenuAnchor(e.currentTarget)}
-              sx={{
-                borderColor: alpha(theme.palette.divider, 0.3),
-                py: 0.25,
-                px: 0.75,
-                minWidth: "auto",
-              }}
-            >
-              <MoreVert sx={{ fontSize: 16 }} />
-            </Button>
-          </Tooltip>
-          <Menu
-            anchorEl={moreMenuAnchor}
-            open={Boolean(moreMenuAnchor)}
-            onClose={() => setMoreMenuAnchor(null)}
-            transformOrigin={{ horizontal: "right", vertical: "top" }}
-            anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
-          >
-            {!isStopped && (
-              <MenuItem
-                sx={{ color: "error.main" }}
-                onClick={() => navigate(`/apps/${app.name}/stop`)}
+          {hasMoreMenu && (
+            <>
+              <Tooltip title="More">
+                <Button
+                  variant="outlined"
+                  size="small"
+                  endIcon={<KeyboardArrowDown sx={{ fontSize: 14 }} />}
+                  onClick={(e) => setMoreMenuAnchor(e.currentTarget)}
+                  sx={{
+                    borderColor: alpha(theme.palette.divider, 0.3),
+                    py: 0.25,
+                    px: 0.75,
+                    minWidth: "auto",
+                  }}
+                >
+                  <MoreVert sx={{ fontSize: 16 }} />
+                </Button>
+              </Tooltip>
+              <Menu
+                anchorEl={moreMenuAnchor}
+                open={Boolean(moreMenuAnchor)}
+                onClose={() => setMoreMenuAnchor(null)}
+                transformOrigin={{ horizontal: "right", vertical: "top" }}
+                anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
               >
-                <ListItemIcon>
-                  <Stop fontSize="small" color="error" />
-                </ListItemIcon>
-                <ListItemText>Stop</ListItemText>
-              </MenuItem>
-            )}
-            <MenuItem
-              disabled={!grafanaURL}
-              onClick={() => {
-                window.open(grafanaURL, "_blank");
-                setMoreMenuAnchor(null);
-              }}
-            >
-              <ListItemIcon>
-                <Timeline fontSize="small" />
-              </ListItemIcon>
-              <ListItemText>View Metrics</ListItemText>
-              <OpenInNew fontSize="small" sx={{ ml: 1, opacity: 0.5 }} />
-            </MenuItem>
-            <MenuItem
-              disabled={!grafanaLongTerm}
-              onClick={() => {
-                if (grafanaLongTerm) window.open(grafanaLongTerm, "_blank");
-                setMoreMenuAnchor(null);
-              }}
-            >
-              <ListItemIcon>
-                <Timeline fontSize="small" />
-              </ListItemIcon>
-              <ListItemText>Long Term Metrics</ListItemText>
-              <OpenInNew fontSize="small" sx={{ ml: 1, opacity: 0.5 }} />
-            </MenuItem>
-            <Divider />
-            <MenuItem
-              disabled={!cloudProviderLogsLink}
-              onClick={() => {
-                if (cloudProviderLogsLink)
-                  window.open(cloudProviderLogsLink, "_blank");
-                setMoreMenuAnchor(null);
-              }}
-            >
-              <ListItemIcon>
-                <CloudQueue fontSize="small" />
-              </ListItemIcon>
-              <ListItemText>Cloud Provider Logs</ListItemText>
-              <OpenInNew fontSize="small" sx={{ ml: 1, opacity: 0.5 }} />
-            </MenuItem>
-          </Menu>
+                {!isStopped && (
+                  <MenuItem
+                    sx={{ color: "error.main" }}
+                    onClick={() => navigate(`/apps/${app.name}/stop`)}
+                  >
+                    <ListItemIcon>
+                      <Stop fontSize="small" color="error" />
+                    </ListItemIcon>
+                    <ListItemText>Stop</ListItemText>
+                  </MenuItem>
+                )}
+                {grafanaURL && (
+                  <MenuItem
+                    onClick={() => {
+                      window.open(grafanaURL, "_blank");
+                      setMoreMenuAnchor(null);
+                    }}
+                  >
+                    <ListItemIcon>
+                      <Timeline fontSize="small" />
+                    </ListItemIcon>
+                    <ListItemText>View Metrics</ListItemText>
+                    <OpenInNew fontSize="small" sx={{ ml: 1, opacity: 0.5 }} />
+                  </MenuItem>
+                )}
+                {grafanaLongTerm && (
+                  <MenuItem
+                    onClick={() => {
+                      if (grafanaLongTerm)
+                        window.open(grafanaLongTerm, "_blank");
+                      setMoreMenuAnchor(null);
+                    }}
+                  >
+                    <ListItemIcon>
+                      <Timeline fontSize="small" />
+                    </ListItemIcon>
+                    <ListItemText>Long Term Metrics</ListItemText>
+                    <OpenInNew fontSize="small" sx={{ ml: 1, opacity: 0.5 }} />
+                  </MenuItem>
+                )}
+                {cloudProviderLogsLink &&
+                  (!isStopped || grafanaURL || grafanaLongTerm) && <Divider />}
+                {cloudProviderLogsLink && (
+                  <MenuItem
+                    onClick={() => {
+                      if (cloudProviderLogsLink)
+                        window.open(cloudProviderLogsLink, "_blank");
+                      setMoreMenuAnchor(null);
+                    }}
+                  >
+                    <ListItemIcon>
+                      <CloudQueue fontSize="small" />
+                    </ListItemIcon>
+                    <ListItemText>Cloud Provider Logs</ListItemText>
+                    <OpenInNew fontSize="small" sx={{ ml: 1, opacity: 0.5 }} />
+                  </MenuItem>
+                )}
+              </Menu>
+            </>
+          )}
 
           {primaryAddress && (
             <Tooltip title="Open application">

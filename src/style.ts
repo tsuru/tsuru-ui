@@ -353,5 +353,8 @@ const palettes = {
 export function createMaterialTheme(mode: "light" | "dark") {
   return createTheme({
     palette: palettes[mode],
+    components: {
+      MuiButton: { styleOverrides: { root: { textTransform: "none" } } },
+    },
   });
 }

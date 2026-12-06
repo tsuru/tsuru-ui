@@ -206,7 +206,6 @@ const AppView: FunctionComponent = () => {
           <AppTabs
             value={currentTab}
             onChange={handleTabChange}
-            unitCount={app.value.units?.length}
             bindCount={bindCount}
             containsACLTab={containsACLTab}
             containsResourcesTab={containsResourcesTab}
@@ -252,6 +251,11 @@ const AppView: FunctionComponent = () => {
                   Add Volume Bind
                 </Button>
               </Stack>
+              {bindCount === 0 && (
+                <Typography variant="body2" color="text.secondary">
+                  No services or volumes are bound to this app yet.
+                </Typography>
+              )}
               <BindList
                 serviceInstanceBinds={app.value.serviceInstanceBinds}
                 volumeBinds={app.value.volumeBinds || []}
