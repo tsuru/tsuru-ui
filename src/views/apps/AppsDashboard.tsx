@@ -15,9 +15,14 @@ import DisplayError from "../../components/base/DisplayError";
 import { Button, ButtonGroup, Card, CardContent } from "@mui/material";
 import { Add, ExpandMore, List, Apps } from "@mui/icons-material";
 import { useAppsResume } from "../../hooks/app";
-import { useInterval, useTitle } from "react-use";
+import { useAsync, useInterval, useTitle } from "react-use";
 import config from "../../config";
-import TableAppList from "../../components/apps/TableAppList";
+
+// The table brings the data grid, which the card mode never needs. This is
+// not React.lazy on purpose: after a Suspense fallback shows, React waits
+// about 300 ms before it shows the content, even if the chunk came sooner.
+const loadTableAppList = async () =>
+  (await import("../../components/apps/TableAppList")).default;
 
 type AppGroup = {
   title: string;
@@ -52,8 +57,17 @@ const AppsDashboard: FunctionComponent = () => {
   const apps = useAppsResume();
   useTitle("Apps");
 
-  if (apps.error) {
-    return <DisplayError error={apps.error} />;
+  // The download runs while the app list loads, not after it.
+  const showTable = visualization !== "cards";
+  const table = useAsync(
+    async () => (showTable ? loadTableAppList() : undefined),
+    [showTable]
+  );
+  const TableAppList = table.value;
+
+  const error = apps.error || table.error;
+  if (error) {
+    return <DisplayError error={error} />;
   }
 
   if (apps.loading || !apps.value) {
@@ -80,7 +94,11 @@ const AppsDashboard: FunctionComponent = () => {
       );
     });
   } else {
-    displayElem = <TableAppList rows={filteredApps} />;
+    displayElem = TableAppList ? (
+      <TableAppList rows={filteredApps} />
+    ) : (
+      <Loading />
+    );
   }
 
   const onSearchChanged = (v: ChangeEvent<HTMLInputElement>) => {

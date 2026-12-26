@@ -9,6 +9,17 @@ import { loadAuthScheme } from "./authSchemes";
 // only exists once loadConfig() resolves. App is therefore imported
 // dynamically, which is what puts every module below it -- including the auth
 // providers, which build their client at import time -- after the load.
+// After a deploy, a tab that is still open asks for chunks that no longer
+// exist. Reload to get the new index.html, but only once in 10 seconds, so a
+// chunk that is truly missing shows its error and does not loop.
+window.addEventListener("vite:preloadError", () => {
+  const last = Number(sessionStorage.getItem("chunkReloadAt"));
+  if (Date.now() - last > 10_000) {
+    sessionStorage.setItem("chunkReloadAt", String(Date.now()));
+    window.location.reload();
+  }
+});
+
 const bootstrap = async () => {
   const root = ReactDOM.createRoot(
     document.getElementById("root") as HTMLElement

@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { createTheme } from "@mui/material/styles";
 import { Button, Tooltip } from "@mui/material";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import SyntaxHighlighter from "./SyntaxHighlighter";
 import { materialDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 
 type ConsoleProps = {

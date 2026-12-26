@@ -55,8 +55,8 @@ vi.mock("../../config", async () => ({
 
 // Prism splits code into one span per token. The stub keeps each snippet as a
 // single text node, which is what the assertions below look for.
-vi.mock("react-syntax-highlighter", () => ({
-  Prism: ({ children }: { children: string }) => <pre>{children}</pre>,
+vi.mock("../../components/base/SyntaxHighlighter", () => ({
+  default: ({ children }: { children: string }) => <pre>{children}</pre>,
 }));
 vi.mock("react-syntax-highlighter/dist/esm/styles/prism", () => ({
   oneDark: {},
