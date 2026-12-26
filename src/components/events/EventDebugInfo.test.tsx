@@ -1,11 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import EventDebugInfo, { toRows } from "./EventDebugInfo";
-
-jest.mock("../base/Console", () => ({
-  __esModule: true,
-  default: ({ children }: { children: string }) => <pre>{children}</pre>,
-}));
 
 describe("toRows", () => {
   it("reads a list of form fields, sorted by name", () => {

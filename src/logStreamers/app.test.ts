@@ -27,7 +27,7 @@ describe("parseJSONLines", () => {
   });
 
   test("skips blank keep-alive lines and bad lines", () => {
-    const info = jest.spyOn(console, "info").mockImplementation(() => {});
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
     const { batches } = parseJSONLines(
       `\n\n{not json\n${JSON.stringify([log("x")])}\n`
     );

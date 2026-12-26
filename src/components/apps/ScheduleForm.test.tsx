@@ -1,10 +1,9 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import ScheduleForm from "./ScheduleForm";
 import { AppAutoscaleSchedule } from "../../types/app";
 
 describe("ScheduleForm", () => {
-  const mockOnSchedulesChange = jest.fn();
+  const mockOnSchedulesChange = vi.fn();
 
   beforeEach(() => {
     mockOnSchedulesChange.mockClear();

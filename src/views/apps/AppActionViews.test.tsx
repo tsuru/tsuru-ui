@@ -1,29 +1,18 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { MemoryRouter } from "react-router-dom";
 import AppRestartView from "./AppRestartView";
 import AppStartView from "./AppStartView";
 import AppStopView from "./AppStopView";
 import * as appHooks from "../../hooks/app";
 
-// Console pulls in an ESM-only highlighter that jest can't parse.
-jest.mock("../../components/base/Console", () => ({
-  __esModule: true,
-  default: ({ children }: { children: React.ReactNode }) => (
-    <pre>{children}</pre>
-  ),
-}));
-
-jest.mock("../../hooks/app");
-jest.mock("react-router-dom", () => ({
-  ...jest.requireActual("react-router-dom"),
+vi.mock("../../hooks/app");
+vi.mock("react-router-dom", async () => ({
+  ...(await vi.importActual<object>("react-router-dom")),
   useParams: () => ({ name: "test-app" }),
-  useNavigate: () => jest.fn(),
+  useNavigate: () => vi.fn(),
 }));
 
-const mockStreamAction = appHooks.useAppStreamAction as jest.MockedFunction<
-  typeof appHooks.useAppStreamAction
->;
+const mockStreamAction = vi.mocked(appHooks.useAppStreamAction);
 
 type ActionState = ReturnType<typeof appHooks.useAppStreamAction>["action"];
 

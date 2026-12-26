@@ -1,22 +1,9 @@
+import type { Mock } from "vitest";
 import { useContext } from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 
 import NativeAuthContextProvider from "./native";
 import { AuthContext } from "./base";
-
-// DisplayError pulls in Console, whose syntax highlighter ships ESM that jest
-// cannot parse -- the same stub the other view tests use.
-jest.mock("../../components/base/Console", () => ({
-  __esModule: true,
-  default: ({ children }: { children: string }) => <pre>{children}</pre>,
-}));
-
-// CRA's jest transform stubs an svg import with an element shape React 19 no
-// longer accepts, so the logo is stubbed here as well.
-jest.mock("../../components/base/logo.svg", () => ({
-  __esModule: true,
-  ReactComponent: () => <svg />,
-}));
 
 // The provider is the only thing under test, so the app behind it is reduced to
 // what a session exposes: the user it resolved, and a way to drop it.
@@ -82,7 +69,7 @@ const callOf = (args: any[]): Call => {
   };
 };
 
-const calls = (): Call[] => (global.fetch as jest.Mock).mock.calls.map(callOf);
+const calls = (): Call[] => (global.fetch as Mock).mock.calls.map(callOf);
 
 const tokenKeyStorage = "native-tsuru-token";
 const originalFetch = global.fetch;
@@ -103,7 +90,7 @@ const signIn = (email: string, password: string) => {
 };
 
 it("asks for the credentials when no token is stored", async () => {
-  global.fetch = jest.fn();
+  global.fetch = vi.fn();
 
   renderProvider();
 
@@ -113,12 +100,12 @@ it("asks for the credentials when no token is stored", async () => {
 });
 
 it("trades the credentials for a token and boots the session", async () => {
-  global.fetch = jest.fn(async (input: any) => {
+  global.fetch = vi.fn(async (input: any) => {
     if (callOf([input]).url.endsWith("/tokens")) {
       return jsonResponse(200, { token: "sometoken" });
     }
     return jsonResponse(200, userInfo);
-  }) as jest.Mock;
+  }) as Mock;
 
   renderProvider();
   signIn("me@tsuru.io", "chico");
@@ -142,7 +129,7 @@ it("trades the credentials for a token and boots the session", async () => {
 });
 
 it("shows the reason the API gave for a rejected login", async () => {
-  global.fetch = jest
+  global.fetch = vi
     .fn()
     .mockResolvedValue(
       textResponse(401, "Authentication failed, wrong password.\n")
@@ -163,7 +150,7 @@ it("shows the reason the API gave for a rejected login", async () => {
 
 it("boots straight from a stored token", async () => {
   localStorage.setItem(tokenKeyStorage, "storedtoken");
-  global.fetch = jest.fn().mockResolvedValue(jsonResponse(200, userInfo));
+  global.fetch = vi.fn().mockResolvedValue(jsonResponse(200, userInfo));
 
   renderProvider();
 
@@ -180,7 +167,7 @@ it("boots straight from a stored token", async () => {
 
 it("asks for the credentials again when the stored token is rejected", async () => {
   localStorage.setItem(tokenKeyStorage, "expiredtoken");
-  global.fetch = jest.fn().mockResolvedValue(textResponse(401, ""));
+  global.fetch = vi.fn().mockResolvedValue(textResponse(401, ""));
 
   renderProvider();
 
@@ -191,7 +178,7 @@ it("asks for the credentials again when the stored token is rejected", async () 
 
 it("surfaces an unexpected failure while loading the user", async () => {
   localStorage.setItem(tokenKeyStorage, "storedtoken");
-  global.fetch = jest.fn().mockResolvedValue(textResponse(500, "boom"));
+  global.fetch = vi.fn().mockResolvedValue(textResponse(500, "boom"));
 
   renderProvider();
 
@@ -200,7 +187,7 @@ it("surfaces an unexpected failure while loading the user", async () => {
 
 it("terminates the session on the server when logging off", async () => {
   localStorage.setItem(tokenKeyStorage, "storedtoken");
-  global.fetch = jest.fn().mockResolvedValue(jsonResponse(200, userInfo));
+  global.fetch = vi.fn().mockResolvedValue(jsonResponse(200, userInfo));
 
   renderProvider();
   fireEvent.click(await screen.findByRole("button", { name: /logout/i }));

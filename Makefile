@@ -6,11 +6,11 @@ setup:
 	git config core.hooksPath .githooks
 
 run:
-	PUBLIC_URL=/ui npm start
+	npm start
 
 .PHONY: build
 build:
-	PUBLIC_URL=/ui npm run build
+	npm run build
 	cp -Rf tsuru-static-config/nginx.conf build/
 
 test:

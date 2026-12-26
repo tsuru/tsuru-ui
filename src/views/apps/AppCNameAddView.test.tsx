@@ -1,24 +1,27 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { BrowserRouter } from "react-router-dom";
 import AppCNameAddView from "./AppCNameAddView";
 import config from "../../config";
 import * as appHooks from "../../hooks/app";
 
-jest.mock("../../hooks/app");
-jest.mock("react-router-dom", () => ({
-  ...jest.requireActual("react-router-dom"),
+vi.mock("../../hooks/app");
+vi.mock("react-router-dom", async () => ({
+  ...(await vi.importActual<object>("react-router-dom")),
   useParams: () => ({ name: "test-app" }),
-  useNavigate: () => jest.fn(),
+  useNavigate: () => vi.fn(),
 }));
 
 // The DNS/certificate doc cards, the DNS portal link and the certificate
 // issuers are deployment-specific config, so the view is exercised against a
 // fixed fixture instead of whatever the bundled config happens to ship.
-jest.mock("../../config", () => ({
+vi.mock("../../config", async () => ({
   __esModule: true,
   default: {
-    ...jest.requireActual("../../configDefaults").default,
+    ...(
+      await vi.importActual<typeof import("../../configDefaults")>(
+        "../../configDefaults"
+      )
+    ).default,
     certificateIssuers: [
       {
         value: "test-lets-encrypt",
@@ -50,22 +53,20 @@ jest.mock("../../config", () => ({
   },
 }));
 
-jest.mock("react-syntax-highlighter", () => ({
+// Prism splits code into one span per token. The stub keeps each snippet as a
+// single text node, which is what the assertions below look for.
+vi.mock("react-syntax-highlighter", () => ({
   Prism: ({ children }: { children: string }) => <pre>{children}</pre>,
 }));
-jest.mock("react-syntax-highlighter/dist/esm/styles/prism", () => ({
+vi.mock("react-syntax-highlighter/dist/esm/styles/prism", () => ({
   oneDark: {},
 }));
 
-const mockAddCName = jest.fn();
-const mockSetCertIssuer = jest.fn();
+const mockAddCName = vi.fn();
+const mockSetCertIssuer = vi.fn();
 
-const mockUseAddCName = appHooks.useAddCName as jest.MockedFunction<
-  typeof appHooks.useAddCName
->;
-const mockUseSetCertIssuer = appHooks.useSetCertIssuer as jest.MockedFunction<
-  typeof appHooks.useSetCertIssuer
->;
+const mockUseAddCName = vi.mocked(appHooks.useAddCName);
+const mockUseSetCertIssuer = vi.mocked(appHooks.useSetCertIssuer);
 
 // Mutable so individual tests can drop the optional doc cards.
 const mutableConfig = config as {
@@ -98,7 +99,7 @@ const clickMethodCard = (name: string) => {
 
 describe("AppCNameAddView", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mutableConfig.cnameDnsDocs = cnameDnsDocs;
     mutableConfig.cnameCertDocs = cnameCertDocs;
     mockAddCName.mockResolvedValue(undefined);

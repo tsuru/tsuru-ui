@@ -3,11 +3,16 @@ import defaults from "./configDefaults";
 
 let current: Config | null = null;
 
-// Where the deployment-specific config is expected. PUBLIC_URL is inlined at
-// build time, so the path is baked into the artifact -- a deployment served
+// Where the deployment-specific config is expected. The Vite base is inlined
+// at build time, so the path is baked into the artifact -- a deployment served
 // under a different prefix still needs a rebuild. Resolving this at runtime is
 // tracked as a follow-up.
-const configURL = `${process.env.PUBLIC_URL}/config.js`;
+//
+// Absolute on purpose: the Vite dev server rewrites a path-only dynamic import
+// into a module request, and it refuses to serve a file from public/ that way.
+const configURL = `${window.location.origin}${
+  import.meta.env.BASE_URL
+}config.js`;
 
 // Reads the config loaded at boot. Throws instead of falling back to the
 // defaults, so a module that reads the config at import time fails loudly here
@@ -24,14 +29,14 @@ const getConfig = (): Config => {
   return current;
 };
 
-// Loads ${PUBLIC_URL}/config.js, a native ES module served next to index.html
+// Loads ${BASE_URL}config.js, a native ES module served next to index.html
 // and outside the bundle, and merges it over the built-in defaults. The file is
 // optional: without it the app boots on the defaults alone.
 const loadConfig = async (): Promise<Config> => {
   let override: Partial<Config> = {};
 
   try {
-    const mod = await import(/* webpackIgnore: true */ configURL);
+    const mod = await import(/* @vite-ignore */ configURL);
     override = mod.default || {};
   } catch (e) {
     // Also hit when the file is simply absent, which is the expected case for a

@@ -1,55 +1,35 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { BrowserRouter } from "react-router-dom";
 import AppScaleView from "./AppScaleView";
 import * as appHooks from "../../hooks/app";
 import * as plansHooks from "../../hooks/plans";
 
 // Mock the hooks and components
-jest.mock("../../hooks/app");
-jest.mock("../../hooks/plans");
-jest.mock("../../components/base/Console", () => ({
-  __esModule: true,
-  default: ({ children }: { children: string }) => <pre>{children}</pre>,
-}));
-jest.mock("../../components/apps/ScheduleForm", () => ({
+vi.mock("../../hooks/app");
+vi.mock("../../hooks/plans");
+vi.mock("../../components/apps/ScheduleForm", () => ({
   __esModule: true,
   default: () => <div>ScheduleForm</div>,
 }));
-jest.mock("../../components/apps/PrometheusMetricForm", () => ({
+vi.mock("../../components/apps/PrometheusMetricForm", () => ({
   __esModule: true,
   default: () => <div>PrometheusMetricForm</div>,
 }));
-jest.mock("react-router-dom", () => ({
-  ...jest.requireActual("react-router-dom"),
+vi.mock("react-router-dom", async () => ({
+  ...(await vi.importActual<object>("react-router-dom")),
   useParams: () => ({
     name: "test-app",
     process: "web",
   }),
-  useNavigate: () => jest.fn(),
+  useNavigate: () => vi.fn(),
 }));
 
-const mockUseApp = appHooks.useApp as jest.MockedFunction<
-  typeof appHooks.useApp
->;
-const mockUseAppScaleManual = appHooks.useAppScaleManual as jest.MockedFunction<
-  typeof appHooks.useAppScaleManual
->;
-const mockUseAppScaleAutoscale =
-  appHooks.useAppScaleAutoscale as jest.MockedFunction<
-    typeof appHooks.useAppScaleAutoscale
-  >;
-const mockUseAppDeleteAutoscale =
-  appHooks.useAppDeleteAutoscale as jest.MockedFunction<
-    typeof appHooks.useAppDeleteAutoscale
-  >;
-const mockUseAppUpdateProcessPlan =
-  appHooks.useAppUpdateProcessPlan as jest.MockedFunction<
-    typeof appHooks.useAppUpdateProcessPlan
-  >;
-const mockUsePlans = plansHooks.usePlans as jest.MockedFunction<
-  typeof plansHooks.usePlans
->;
+const mockUseApp = vi.mocked(appHooks.useApp);
+const mockUseAppScaleManual = vi.mocked(appHooks.useAppScaleManual);
+const mockUseAppScaleAutoscale = vi.mocked(appHooks.useAppScaleAutoscale);
+const mockUseAppDeleteAutoscale = vi.mocked(appHooks.useAppDeleteAutoscale);
+const mockUseAppUpdateProcessPlan = vi.mocked(appHooks.useAppUpdateProcessPlan);
+const mockUsePlans = vi.mocked(plansHooks.usePlans);
 
 describe("AppScaleView", () => {
   const mockApp = {
@@ -71,7 +51,7 @@ describe("AppScaleView", () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     mockUseApp.mockReturnValue({
       loading: false,

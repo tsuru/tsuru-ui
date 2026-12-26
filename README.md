@@ -52,7 +52,7 @@ need. `src/types/config.ts` has the exact types.
 
 ```sh
 make build   # build/ with nginx.conf, ready to be deployed as a tsuru app
-make test        # jest, single run
+make test        # vitest, single run
 make lint        # eslint
 make typecheck   # tsc --noEmit
 make prettier    # format src/ in place
@@ -64,8 +64,8 @@ report in the job summary (and the full lcov/HTML report as an artifact),
 plus eslint (no errors and no warnings allowed), `prettier --check` and
 `tsc --noEmit`.
 
-The app is served under `/ui`. `PUBLIC_URL` is inlined at build time, so
-serving it under a different prefix requires a rebuild.
+The app is served under `/ui`. The `base` in `vite.config.ts` is inlined at
+build time, so serving it under a different prefix requires a rebuild.
 
 ## Published image
 

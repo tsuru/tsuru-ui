@@ -1,10 +1,9 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import PrometheusMetricForm from "./PrometheusMetricForm";
 import { AppAutoscalePrometheus } from "../../types/app";
 
 describe("PrometheusMetricForm", () => {
-  const mockOnMetricsChange = jest.fn();
+  const mockOnMetricsChange = vi.fn();
 
   beforeEach(() => {
     mockOnMetricsChange.mockClear();
