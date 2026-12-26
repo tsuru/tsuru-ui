@@ -1,11 +1,4 @@
-import {
-  ChangeEvent,
-  FunctionComponent,
-  lazy,
-  ReactNode,
-  Suspense,
-  useState,
-} from "react";
+import { ChangeEvent, FunctionComponent, ReactNode, useState } from "react";
 import Breadcrumbs from "@mui/material/Breadcrumbs";
 import Typography from "@mui/material/Typography";
 import Stack from "@mui/material/Stack";
@@ -22,12 +15,14 @@ import DisplayError from "../../components/base/DisplayError";
 import { Button, ButtonGroup, Card, CardContent } from "@mui/material";
 import { Add, ExpandMore, List, Apps } from "@mui/icons-material";
 import { useAppsResume } from "../../hooks/app";
-import { useInterval, useTitle } from "react-use";
+import { useAsync, useInterval, useTitle } from "react-use";
 import config from "../../config";
 
-// The table brings the data grid, which the card mode never needs.
-const loadTableAppList = () => import("../../components/apps/TableAppList");
-const TableAppList = lazy(loadTableAppList);
+// The table brings the data grid, which the card mode never needs. This is
+// not React.lazy on purpose: after a Suspense fallback shows, React waits
+// about 300 ms before it shows the content, even if the chunk came sooner.
+const loadTableAppList = async () =>
+  (await import("../../components/apps/TableAppList")).default;
 
 type AppGroup = {
   title: string;
@@ -62,13 +57,17 @@ const AppsDashboard: FunctionComponent = () => {
   const apps = useAppsResume();
   useTitle("Apps");
 
-  // Start the download while the app list loads, not after it.
-  if (visualization !== "cards") {
-    loadTableAppList();
-  }
+  // The download runs while the app list loads, not after it.
+  const showTable = visualization !== "cards";
+  const table = useAsync(
+    async () => (showTable ? loadTableAppList() : undefined),
+    [showTable]
+  );
+  const TableAppList = table.value;
 
-  if (apps.error) {
-    return <DisplayError error={apps.error} />;
+  const error = apps.error || table.error;
+  if (error) {
+    return <DisplayError error={error} />;
   }
 
   if (apps.loading || !apps.value) {
@@ -95,10 +94,10 @@ const AppsDashboard: FunctionComponent = () => {
       );
     });
   } else {
-    displayElem = (
-      <Suspense fallback={<Loading />}>
-        <TableAppList rows={filteredApps} />
-      </Suspense>
+    displayElem = TableAppList ? (
+      <TableAppList rows={filteredApps} />
+    ) : (
+      <Loading />
     );
   }
 
