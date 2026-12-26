@@ -12,10 +12,12 @@ export default defineConfig({
     svgr({ include: "**/*.svg", svgrOptions: { exportType: "named" } }),
   ],
   server: { port: 3000 },
-  build: { outDir: "build" },
+  build: { outDir: "build", sourcemap: true },
   test: {
     environment: "jsdom",
     globals: true,
+    // As Create React App did: no mock state carries over between tests.
+    mockReset: true,
     setupFiles: "src/setupTests.ts",
     coverage: { include: ["src/**/*.{ts,tsx}"] },
   },
