@@ -8,20 +8,14 @@ import {
 import { useFetch } from "../contexts/auth";
 import { useAppStreamAction } from "./app";
 import { truncateStream } from "./truncate";
+import { readMessages } from "./stream";
+import { useJSON, useList } from "./fetchJSON";
 
-const useServiceInstance = (service: string, instance: string) => {
-  const fetch = useFetch();
-  return useAsync(async () => {
-    const response = await fetch(`/services/${service}/instances/${instance}`);
-    if (response.status !== 200) {
-      throw new Error(
-        `could not fetch service instance, ${response.statusText} (${response.status})`
-      );
-    }
-
-    return (await response.json()) as ServiceInstanceInfo;
-  }, [fetch, service, instance]);
-};
+const useServiceInstance = (service: string, instance: string) =>
+  useJSON<ServiceInstanceInfo>(
+    `/services/${service}/instances/${instance}`,
+    "service instance"
+  );
 
 const useServiceInstanceStatus = (service: string, instance: string) => {
   const fetch = useFetch();
@@ -39,62 +33,19 @@ const useServiceInstanceStatus = (service: string, instance: string) => {
   }, [fetch, service, instance]);
 };
 
-const useServiceInstances = (service?: string) => {
-  const fetch = useFetch();
+const useServiceInstances = (service?: string) =>
+  // any, as before: the views read fields that no type here describes.
+  useList<any>(
+    service
+      ? `/services/instances?${new URLSearchParams({ service })}`
+      : "/services/instances",
+    "service instances"
+  );
 
-  return useAsync(async () => {
-    const params: Record<string, string> = {};
-    if (service) {
-      params.service = service;
-    }
-    const queryString = new URLSearchParams(params).toString();
-    const url =
-      queryString.length > 0
-        ? `/services/instances?${queryString}`
-        : "/services/instances";
-    const response = await fetch(url);
-    if (response.status === 204) {
-      return [];
-    }
-    if (response.status !== 200) {
-      throw new Error(
-        `could not fetch service instances, ${response.statusText} (${response.status})`
-      );
-    }
-    return await response.json();
-  }, [fetch]);
-};
+const useServices = () => useList<ServiceItem>("/services", "services");
 
-const useServices = () => {
-  const fetch = useFetch();
-
-  return useAsync(async () => {
-    const response = await fetch("/services");
-    if (response.status === 204) {
-      return [];
-    }
-    if (response.status !== 200) {
-      throw new Error(
-        `could not fetch services, ${response.statusText} (${response.status})`
-      );
-    }
-    return (await response.json()) as Array<ServiceItem>;
-  }, [fetch]);
-};
-
-const useServicePlans = (name: string) => {
-  const fetch = useFetch();
-
-  return useAsync(async () => {
-    const response = await fetch(`/services/${name}/plans`);
-    if (response.status !== 200) {
-      throw new Error(
-        `could not fetch service plans, ${response.statusText} (${response.status})`
-      );
-    }
-    return (await response.json()) as Array<ServicePlan>;
-  }, [fetch]);
-};
+const useServicePlans = (name: string) =>
+  useJSON<Array<ServicePlan>>(`/services/${name}/plans`, "service plans");
 
 const useServiceInstanceBind = (
   service: string,
@@ -157,43 +108,9 @@ const useServiceInstanceUnbind = () => {
           );
         }
 
-        if (response.body) {
-          const reader = response.body.getReader();
-          const decoder = new TextDecoder();
-          let buffer = "";
-
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) {
-              if (buffer.trim()) {
-                try {
-                  const msg = JSON.parse(buffer);
-                  if (msg.Message) {
-                    setStream((prev) => truncateStream(prev + msg.Message));
-                  }
-                } catch {
-                  // ignore
-                }
-              }
-              break;
-            }
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split("\n");
-            buffer = lines.pop() || "";
-            for (const line of lines) {
-              if (line.trim()) {
-                try {
-                  const msg = JSON.parse(line);
-                  if (msg.Message) {
-                    setStream((prev) => truncateStream(prev + msg.Message));
-                  }
-                } catch {
-                  // ignore
-                }
-              }
-            }
-          }
-        }
+        await readMessages(response, (message) =>
+          setStream((prev) => truncateStream(prev + message))
+        );
 
         setLoading(false);
         setSuccess(true);

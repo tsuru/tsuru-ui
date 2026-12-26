@@ -2,20 +2,12 @@ import { useAsync } from "react-use";
 import { useCallback } from "react";
 import { useFetch } from "../contexts/auth";
 import { Volume } from "../types/volumes";
+import { fetchList, useJSON } from "./fetchJSON";
 
 const useVolumes = () => {
   const fetch = useFetch();
   return useAsync(async () => {
-    const response = await fetch("/volumes");
-    if (response.status === 204) {
-      return [];
-    }
-    if (response.status !== 200) {
-      throw new Error(
-        `could not fetch volumes, ${response.statusText} (${response.status})`
-      );
-    }
-    const volumes: Array<Volume> = await response.json();
+    const volumes = await fetchList<Volume>(fetch, "/volumes", "volumes");
     volumes.sort((a: Volume, b: Volume) => {
       if (a.Name < b.Name) {
         return -1;
@@ -30,21 +22,8 @@ const useVolumes = () => {
   }, [fetch]);
 };
 
-const useVolume = (volumeID: string) => {
-  const fetch = useFetch();
-
-  return useAsync(async () => {
-    const response = await fetch(`/volumes/${volumeID}`);
-    if (response.status !== 200) {
-      throw new Error(
-        `could not fetch volume, ${response.statusText} (${response.status})`
-      );
-    }
-
-    const volume: Volume = await response.json();
-    return volume;
-  }, [fetch, volumeID]);
-};
+const useVolume = (volumeID: string) =>
+  useJSON<Volume>(`/volumes/${volumeID}`, "volume");
 
 const useVolumeBindAdd = () => {
   const fetch = useFetch();

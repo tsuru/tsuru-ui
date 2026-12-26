@@ -126,19 +126,6 @@ type RPaasFile = {
   content: string;
 };
 
-type RPaasLogFilter = {
-  pod?: string;
-  container?: string;
-};
-
-type RPaasLogLine = {
-  id?: number; // just for internal use
-  date: string;
-  message: string;
-  pod: string;
-  container: string;
-};
-
 export type {
   RPaasInfo,
   RPaasPod,
@@ -152,6 +139,4 @@ export type {
   RPaasBlock,
   RPaasRoute,
   RPaasFile,
-  RPaasLogFilter,
-  RPaasLogLine,
 };

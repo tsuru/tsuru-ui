@@ -12,6 +12,8 @@ import {
 import { Deploy } from "../types/deploys";
 import { useState, useCallback, useRef } from "react";
 import { truncateStream } from "./truncate";
+import { readMessages } from "./stream";
+import { fetchList, useJSON, useList } from "./fetchJSON";
 
 type appForm = {
   app: string;
@@ -78,32 +80,9 @@ const useAppStreamAction = (
       throw new Error("response body is null");
     }
 
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer: string = "";
-
-    while (true) {
-      const { done, value } = await reader.read();
-
-      if (done) {
-        if (buffer) {
-          const message = JSON.parse(buffer);
-          setStream((prev) => truncateStream(prev + message["Message"]));
-        }
-        break;
-      }
-
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n");
-      buffer = lines.pop() || "";
-
-      for (const line of lines) {
-        if (line.trim()) {
-          const message = JSON.parse(line);
-          setStream((prev) => truncateStream(prev + message["Message"]));
-        }
-      }
-    }
+    await readMessages(response, (message) =>
+      setStream((prev) => truncateStream(prev + message))
+    );
 
     return true;
   }, [dryRun]);
@@ -126,18 +105,9 @@ const useAppDeploys = (app: string) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(`/deploys?app=${app}`);
-      if (response.status === 204) {
-        setDeploys([]);
-        return;
-      }
-      if (response.status > 299) {
-        throw new Error(
-          `could not fetch deploys, ${response.statusText} (${response.status})`
-        );
-      }
-      const data = (await response.json()) as Deploy[];
-      setDeploys(data);
+      setDeploys(
+        await fetchList<Deploy>(fetch, `/deploys?app=${app}`, "deploys")
+      );
     } catch (err) {
       setError(err instanceof Error ? err : new Error("Unknown error"));
     } finally {
@@ -148,51 +118,16 @@ const useAppDeploys = (app: string) => {
   return { value: deploys, loading, error, refetch };
 };
 
-const useAppDeploy = (deployID: string) => {
-  const fetch = useFetch();
-  return useAsync(async () => {
-    const response = await fetch(`/deploys/${deployID}`);
-    if (response.status > 299) {
-      throw new Error(
-        `could not fetch deploy, ${response.statusText} (${response.status})`
-      );
-    }
-    return (await response.json()) as Deploy;
-  }, [fetch, deployID]);
-};
+const useAppDeploy = (deployID: string) =>
+  useJSON<Deploy>(`/deploys/${deployID}`, "deploy");
 
-const useAppsSimplified = () => {
-  const fetch = useFetch();
-
-  return useAsync(async () => {
-    const response = await fetch(`/apps?simplified=true`);
-    if (response.status === 204) {
-      return [];
-    }
-    if (response.status !== 200) {
-      throw new Error(
-        `could not fetch apps, ${response.statusText} (${response.status})`
-      );
-    }
-    const apps: Array<App> = await response.json();
-    return apps;
-  });
-};
+const useAppsSimplified = () => useList<App>(`/apps?simplified=true`, "apps");
 
 const useAppsResume = () => {
   const fetch = useFetch();
 
   return useAsync(async () => {
-    const response = await fetch(`/apps?extended=true`);
-    if (response.status === 204) {
-      return [];
-    }
-    if (response.status !== 200) {
-      throw new Error(
-        `could not fetch apps, ${response.statusText} (${response.status})`
-      );
-    }
-    const fullApps: Array<App> = await response.json();
+    const fullApps = await fetchList<App>(fetch, `/apps?extended=true`, "apps");
     fullApps.sort((a: App, b: App) => {
       if (a.name < b.name) {
         return -1;
@@ -221,17 +156,7 @@ const useAppsUnits = () => {
   const fetch = useFetch();
 
   return useAsync(async () => {
-    const response = await fetch(`/apps?extended=true`);
-    if (response.status === 204) {
-      return [];
-    }
-    if (response.status !== 200) {
-      throw new Error(
-        `could not fetch apps, ${response.statusText} (${response.status})`
-      );
-    }
-
-    const fullApps: Array<App> = await response.json();
+    const fullApps = await fetchList<App>(fetch, `/apps?extended=true`, "apps");
 
     let units: Array<Unit> = [];
     for (const app of fullApps) {
@@ -242,20 +167,8 @@ const useAppsUnits = () => {
   }, [fetch]);
 };
 
-const useApp = (appName: string, refreshKey?: number) => {
-  const fetch = useFetch();
-  return useAsync(async () => {
-    const response = await fetch(`/apps/${appName}`);
-    if (response.status !== 200) {
-      throw new Error(
-        `could not fetch app, ${response.statusText} (${response.status})`
-      );
-    }
-
-    const data: App = await response.json();
-    return data;
-  }, [fetch, appName, refreshKey]);
-};
+const useApp = (appName: string, refreshKey?: number) =>
+  useJSON<App>(`/apps/${appName}`, "app", refreshKey);
 
 const useAppCertificates = (appName: string) => {
   const fetch = useFetch();
@@ -463,54 +376,6 @@ const initialRollbackState: RollbackStreamState = {
   success: false,
 };
 
-const processRollbackStream = async (
-  response: Response,
-  onMessage: (message: string) => void
-) => {
-  if (!response.body) {
-    return;
-  }
-
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
-
-  while (true) {
-    const { done, value } = await reader.read();
-
-    if (done) {
-      if (buffer) {
-        try {
-          const message = JSON.parse(buffer);
-          if (message.Message) {
-            onMessage(message.Message);
-          }
-        } catch {
-          // Not JSON, ignore
-        }
-      }
-      break;
-    }
-
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split("\n");
-    buffer = lines.pop() || "";
-
-    for (const line of lines) {
-      if (line.trim()) {
-        try {
-          const message = JSON.parse(line);
-          if (message.Message) {
-            onMessage(message.Message);
-          }
-        } catch {
-          // Not JSON, ignore
-        }
-      }
-    }
-  }
-};
-
 const useAppRollback = (appName: string) => {
   const fetch = useFetch();
   const [streamState, setStreamState] =
@@ -545,7 +410,7 @@ const useAppRollback = (appName: string) => {
           throw new Error(errorText || response.statusText);
         }
 
-        await processRollbackStream(response, (message) => {
+        await readMessages(response, (message) => {
           setStreamState((prev) => ({
             ...prev,
             stream: truncateStream(prev.stream + message),
