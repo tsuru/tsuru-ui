@@ -10,7 +10,7 @@ import {
   AppAutoscalePrometheus,
 } from "../types/app";
 import { Deploy } from "../types/deploys";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { truncateStream } from "./truncate";
 
 type appForm = {
@@ -53,10 +53,12 @@ const useCreateApp = (app: appForm, onFinish: () => void) => {
 const useAppStreamAction = (
   path: string,
   requestOptions: RequestInit,
-  dryRun: boolean,
-  args: Array<any> = []
+  dryRun: boolean
 ) => {
+  // A ref, not dependencies: only dryRun turning off may send the action.
   const fetch = useFetch();
+  const latest = useRef({ fetch, path, requestOptions });
+  latest.current = { fetch, path, requestOptions };
   const [stream, setStream] = useState<string>("");
 
   const action = useAsync(async () => {
@@ -64,6 +66,7 @@ const useAppStreamAction = (
       return;
     }
 
+    const { fetch, path, requestOptions } = latest.current;
     const response = await fetch(path, requestOptions);
 
     if (response.status > 299) {
@@ -103,7 +106,7 @@ const useAppStreamAction = (
     }
 
     return true;
-  }, [fetch, path, dryRun, ...args]);
+  }, [dryRun]);
 
   return { action, stream };
 };
@@ -317,8 +320,7 @@ const useAppScaleManual = (
         units: absUnits,
       }),
     },
-    dryRun,
-    [appName, process, units]
+    dryRun
   );
 };
 
@@ -349,16 +351,7 @@ const useAppScaleAutoscale = (
             : undefined,
       }),
     },
-    dryRun,
-    [
-      appName,
-      config.process,
-      config.minUnits,
-      config.maxUnits,
-      config.cpuTarget,
-      config.schedules,
-      config.prometheusMetrics,
-    ]
+    dryRun
   );
 };
 
@@ -375,8 +368,7 @@ const useAppDeleteAutoscale = (
         "Content-Type": "application/json",
       },
     },
-    dryRun,
-    [appName, process]
+    dryRun
   );
 };
 
@@ -406,8 +398,7 @@ const useAppUpdateProcessPlan = (
         })),
       }),
     },
-    dryRun,
-    [appName, JSON.stringify(processes), noRestart]
+    dryRun
   );
 };
 

@@ -110,8 +110,7 @@ const useServiceInstanceBind = (
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ noRestart }),
     },
-    dryRun,
-    [service, instance, app, noRestart]
+    dryRun
   );
 };
 

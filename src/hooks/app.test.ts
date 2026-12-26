@@ -101,6 +101,40 @@ describe("App Scale Hooks", () => {
       expect(mockFetch).not.toHaveBeenCalled();
     });
 
+    test("does not send the action again when fetch changes", async () => {
+      const response = { status: 400, statusText: "Bad Request" };
+      const firstFetch = jest.fn().mockResolvedValue(response);
+      const secondFetch = jest.fn().mockResolvedValue(response);
+      mockUseFetch.mockReturnValue(firstFetch as any);
+
+      const { result, rerender } = renderHook(() =>
+        useAppScaleManual("test-app", "web", 3, false)
+      );
+      await waitFor(() => expect(result.current.action.error).toBeTruthy());
+
+      mockUseFetch.mockReturnValue(secondFetch as any);
+      rerender();
+      await waitFor(() => expect(result.current.action.loading).toBe(false));
+
+      expect(firstFetch).toHaveBeenCalledTimes(1);
+      expect(secondFetch).not.toHaveBeenCalled();
+    });
+
+    test("does not send the action again when an argument changes", async () => {
+      mockFetch.mockResolvedValue({ status: 400, statusText: "Bad Request" });
+
+      const { result, rerender } = renderHook(
+        ({ units }) => useAppScaleManual("test-app", "web", units, false),
+        { initialProps: { units: 3 } }
+      );
+      await waitFor(() => expect(result.current.action.error).toBeTruthy());
+
+      rerender({ units: 4 });
+      await waitFor(() => expect(result.current.action.loading).toBe(false));
+
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+    });
+
     test("handles API errors", async () => {
       const mockResponse = {
         status: 400,
