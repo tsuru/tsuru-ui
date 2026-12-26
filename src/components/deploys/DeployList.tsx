@@ -13,6 +13,7 @@ import List from "@mui/material/List";
 import {
   Button,
   Box,
+  CircularProgress,
   Stack,
   Tooltip,
   alpha,
@@ -136,16 +137,38 @@ const DeployList: FunctionComponent<DeployListProps> = ({ app }) => {
     if (deploy.Message !== "") {
       primaryText = `${primaryText} - ${deploy.Message}`;
     }
-    const secondaryText = `by ${deploy.User}, duration: ${time.humanDuration(
-      deploy.Duration / 1000000000 // deploy.Duration is a nanosecond
-    )}, using ${deploy.Origin}`;
-
     const hasVersion = deploy.Version > 0;
     const hasError = deploy.Error !== "";
+    // A deploy that still runs has no result yet, and its Duration is not a
+    // real value because it has no end time.
+    const isRunning = !hasVersion && !hasError && !deploy.Image;
+
+    const duration = isRunning
+      ? "still running"
+      : `duration: ${time.humanDuration(
+          deploy.Duration / 1000000000 // deploy.Duration is a nanosecond
+        )}`;
+    const secondaryText = `by ${deploy.User}, ${duration}, using ${deploy.Origin}`;
     const canRollback = hasVersion && !hasError && deploy.CanRollback;
 
     let chip: ReactNode = null;
-    if (hasVersion || hasError) {
+    if (isRunning) {
+      chip = (
+        <Chip
+          icon={<CircularProgress size={14} color="inherit" />}
+          label="In progress"
+          size="small"
+          variant="outlined"
+          color="info"
+          sx={{
+            fontWeight: 600,
+            "& .MuiChip-icon": {
+              marginLeft: "8px",
+            },
+          }}
+        />
+      );
+    } else if (hasVersion || hasError) {
       chip = (
         <Chip
           icon={
