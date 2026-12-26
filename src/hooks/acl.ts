@@ -1,23 +1,14 @@
 import { useState, useCallback } from "react";
-import { useAsync } from "react-use";
 import { useFetch } from "../contexts/auth";
 import { ACLRules, ACLRuleType } from "../types/acl";
+import { useJSON } from "./fetchJSON";
 
-const useACLRules = (service: string, instance: string, reloadKey?: number) => {
-  const fetch = useFetch();
-  return useAsync(async () => {
-    const response = await fetch(
-      `/1.20/services/${service}/resources/${instance}/rule`
-    );
-    if (response.status !== 200) {
-      throw new Error(
-        `could not fetch acl instance, ${response.statusText} (${response.status})`
-      );
-    }
-
-    return (await response.json()) as ACLRules;
-  }, [fetch, service, instance, reloadKey]);
-};
+const useACLRules = (service: string, instance: string, reloadKey?: number) =>
+  useJSON<ACLRules>(
+    `/1.20/services/${service}/resources/${instance}/rule`,
+    "acl instance",
+    reloadKey
+  );
 
 const useAddACLRule = () => {
   const fetch = useFetch();

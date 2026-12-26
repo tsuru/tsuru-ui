@@ -1,8 +1,6 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import AppRestartView from "./AppRestartView";
-import AppStartView from "./AppStartView";
-import AppStopView from "./AppStopView";
+import AppActionView from "./AppActionView";
 import * as appHooks from "../../hooks/app";
 
 vi.mock("../../hooks/app");
@@ -23,21 +21,16 @@ const mockAction = (action: Partial<ActionState>, stream = "") =>
   });
 
 const pages = [
-  {
-    View: AppRestartView,
-    verb: "restart",
-    ing: "Restarting",
-    past: "restarted",
-  },
-  { View: AppStartView, verb: "start", ing: "Starting", past: "started" },
-  { View: AppStopView, verb: "stop", ing: "Stopping", past: "stopped" },
-];
+  { verb: "restart", ing: "Restarting", past: "restarted" },
+  { verb: "start", ing: "Starting", past: "started" },
+  { verb: "stop", ing: "Stopping", past: "stopped" },
+] as const;
 
-describe.each(pages)("$verb page", ({ View, verb, ing, past }) => {
+describe.each(pages)("$verb page", ({ verb, ing, past }) => {
   const renderAndConfirm = () => {
     render(
       <MemoryRouter>
-        <View />
+        <AppActionView verb={verb} />
       </MemoryRouter>
     );
     fireEvent.click(
@@ -51,7 +44,7 @@ describe.each(pages)("$verb page", ({ View, verb, ing, past }) => {
     mockAction({});
     render(
       <MemoryRouter>
-        <View />
+        <AppActionView verb={verb} />
       </MemoryRouter>
     );
     expect(

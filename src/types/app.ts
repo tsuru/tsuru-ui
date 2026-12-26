@@ -106,11 +106,6 @@ type AppLogLine = {
   Unit: string;
 };
 
-type AppLogFilter = {
-  unit?: string;
-  source?: string;
-};
-
 type UnitsResume = {
   ready: number;
   created: number;
@@ -157,7 +152,6 @@ export type {
   AppAutoscaleSchedule,
   AppAutoscalePrometheus,
   AppLogLine,
-  AppLogFilter,
   AppResume,
   UnitsResume,
 };

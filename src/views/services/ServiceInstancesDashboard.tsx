@@ -74,7 +74,7 @@ const ServiceInstancesDashboard: FunctionComponent<
 
   let instances: Array<ServiceInstance> = [];
 
-  for (const service of value) {
+  for (const service of value ?? []) {
     if (allowedServices && !allowedServices[service.service]) {
       continue;
     }

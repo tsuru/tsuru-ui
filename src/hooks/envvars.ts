@@ -2,6 +2,8 @@ import { useState, useCallback } from "react";
 import { useFetch } from "../contexts/auth";
 import { EnvironmentVar } from "../types/provisioner";
 import { truncateStream } from "./truncate";
+import { readMessages } from "./stream";
+import { fetchJSON } from "./fetchJSON";
 
 export type EnvVarInput = {
   name: string;
@@ -36,14 +38,13 @@ export const useAppEnvVars = (appName: string) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(`/apps/${appName}/env`);
-      if (response.status > 299) {
-        throw new Error(
-          `Could not fetch environment variables: ${response.statusText} (${response.status})`
-        );
-      }
-      const data = (await response.json()) as EnvironmentVar[];
-      setEnvVars(data);
+      setEnvVars(
+        await fetchJSON<EnvironmentVar[]>(
+          fetch,
+          `/apps/${appName}/env`,
+          "environment variables"
+        )
+      );
     } catch (err) {
       setError(err instanceof Error ? err : new Error("Unknown error"));
     } finally {
@@ -52,57 +53,6 @@ export const useAppEnvVars = (appName: string) => {
   }, [appName, fetch]);
 
   return { envVars, loading, error, refetch: fetchEnvVars };
-};
-
-/**
- * Process streaming response from API
- */
-const processStream = async (
-  response: Response,
-  onMessage: (message: string) => void
-) => {
-  if (!response.body) {
-    return;
-  }
-
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
-
-  while (true) {
-    const { done, value } = await reader.read();
-
-    if (done) {
-      if (buffer) {
-        try {
-          const message = JSON.parse(buffer);
-          if (message.Message) {
-            onMessage(message.Message);
-          }
-        } catch {
-          // Not JSON, ignore
-        }
-      }
-      break;
-    }
-
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split("\n");
-    buffer = lines.pop() || "";
-
-    for (const line of lines) {
-      if (line.trim()) {
-        try {
-          const message = JSON.parse(line);
-          if (message.Message) {
-            onMessage(message.Message);
-          }
-        } catch {
-          // Not JSON, ignore
-        }
-      }
-    }
-  }
 };
 
 /**
@@ -199,7 +149,7 @@ export const useSetEnvVar = (appName: string) => {
             throw new Error(errorText || response.statusText);
           }
 
-          await processStream(response, (message) => {
+          await readMessages(response, (message) => {
             setStreamState((prev) => ({
               ...prev,
               stream: truncateStream(prev.stream + message),
@@ -315,7 +265,7 @@ export const useDeleteEnvVar = (appName: string) => {
             throw new Error(errorText || response.statusText);
           }
 
-          await processStream(response, (message) => {
+          await readMessages(response, (message) => {
             setStreamState((prev) => ({
               ...prev,
               stream: truncateStream(prev.stream + message),

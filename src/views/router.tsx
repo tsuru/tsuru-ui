@@ -36,9 +36,7 @@ const AppUnitList = lazy(() => import("./apps/AppsUnitList"));
 const TeamsListView = lazy(() => import("./auth/TeamsListView"));
 const TeamView = lazy(() => import("./auth/TeamView"));
 const JobView = lazy(() => import("./jobs/JobView"));
-const AppStartView = lazy(() => import("./apps/AppStartView"));
-const AppStopView = lazy(() => import("./apps/AppStopView"));
-const AppRestartView = lazy(() => import("./apps/AppRestartView"));
+const AppActionView = lazy(() => import("./apps/AppActionView"));
 const AppScaleView = lazy(() => import("./apps/AppScaleView"));
 const AppEnvVarsView = lazy(() => import("./apps/AppEnvVarsView"));
 const AppCNameAddView = lazy(() => import("./apps/AppCNameAddView"));
@@ -148,9 +146,20 @@ const TsuruRouter: FunctionComponent<TsuruRouterProps> = () => {
         <Route path="/apps/units" element={<AppUnitList />} />
         <Route path="/apps/_create" element={<AppCreateWizard />} />
         <Route path="/apps/:name" element={<AppView />} />
-        <Route path="/apps/:name/start" element={<AppStartView />} />
-        <Route path="/apps/:name/stop" element={<AppStopView />} />
-        <Route path="/apps/:name/restart" element={<AppRestartView />} />
+        {/* The key gives each action its own state, so a confirmed start
+            cannot carry over and send a stop. */}
+        <Route
+          path="/apps/:name/start"
+          element={<AppActionView key="start" verb="start" />}
+        />
+        <Route
+          path="/apps/:name/stop"
+          element={<AppActionView key="stop" verb="stop" />}
+        />
+        <Route
+          path="/apps/:name/restart"
+          element={<AppActionView key="restart" verb="restart" />}
+        />
         <Route path="/apps/:name/scale/:process" element={<AppScaleView />} />
         <Route path="/apps/:name/envs" element={<AppEnvVarsView />} />
         <Route path="/apps/:name/cnames/add" element={<AppCNameAddView />} />

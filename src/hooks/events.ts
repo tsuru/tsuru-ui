@@ -8,6 +8,7 @@ import {
   eventsPerPage,
 } from "../types/events";
 import { DependencyList } from "react";
+import { fetchList, useJSON } from "./fetchJSON";
 
 type eventsFilter = {
   job?: string;
@@ -25,102 +26,60 @@ const useTsuruEventsPage = (
   filter: eventsFilter,
   deps?: DependencyList
 ) => {
+  const skip = (page - 1) * eventsPerPage;
+
+  let sort: string = orderColumn;
+  if (orderDirection === "desc") {
+    sort = `-${sort}`;
+  }
+
+  const params: Record<string, any> = {
+    skip,
+    sort,
+    limit: eventsPerPage,
+  };
+
+  if (filter.app) {
+    params["target.type"] = "app";
+    params["target.value"] = filter.app;
+  }
+
+  if (filter.job) {
+    params["target.type"] = "job";
+    params["target.value"] = filter.job;
+  }
+
+  if (filter.service) {
+    params["target.type"] = "service-instance";
+    params["target.value"] = filter.service;
+  }
+
+  if (filter.genericTarget) {
+    params["target.value"] = filter.genericTarget;
+  }
+
+  if (filter.owner) {
+    params["ownerName"] = filter.owner;
+  }
+
+  if (filter.kind) {
+    params["kindname"] = filter.kind;
+  }
+
+  const path = `/events?${new URLSearchParams(params).toString()}`;
+
   const fetch = useFetch();
-  return useAsync(async () => {
-    const skip = (page - 1) * eventsPerPage;
-
-    let sort: string = orderColumn;
-    if (orderDirection === "desc") {
-      sort = `-${sort}`;
-    }
-
-    const params: Record<string, any> = {
-      skip,
-      sort,
-      limit: eventsPerPage,
-    };
-
-    if (filter.app) {
-      params["target.type"] = "app";
-      params["target.value"] = filter.app;
-    }
-
-    if (filter.job) {
-      params["target.type"] = "job";
-      params["target.value"] = filter.job;
-    }
-
-    if (filter.service) {
-      params["target.type"] = "service-instance";
-      params["target.value"] = filter.service;
-    }
-
-    if (filter.genericTarget) {
-      params["target.value"] = filter.genericTarget;
-    }
-
-    if (filter.owner) {
-      params["ownerName"] = filter.owner;
-    }
-
-    if (filter.kind) {
-      params["kindname"] = filter.kind;
-    }
-
-    const response = await fetch(
-      `/events?${new URLSearchParams(params).toString()}`
-    );
-    if (response.status === 204) {
-      return [];
-    }
-    if (response.status > 299) {
-      throw new Error(
-        `could not fetch events, ${response.statusText} (${response.status})`
-      );
-    }
-
-    return (await response.json()) as Array<TsuruEvent>;
-  }, [
-    fetch,
-    page,
-    orderColumn,
-    orderDirection,
-    filter.app,
-    filter.kind,
-    filter.service,
-    ...(deps || []),
-  ]);
+  return useAsync(
+    () => fetchList<TsuruEvent>(fetch, path, "events"),
+    [fetch, path, ...(deps || [])]
+  );
 };
 
-const useTsuruEvent = (eventID: string) => {
-  const fetch = useFetch();
-  return useAsync(async () => {
-    const response = await fetch(`/events/${eventID}`);
-    if (response.status > 299) {
-      throw new Error(
-        `could not fetch event, ${response.statusText} (${response.status})`
-      );
-    }
+const useTsuruEvent = (eventID: string) =>
+  useJSON<TsuruEventInfo>(`/events/${eventID}`, "event");
 
-    const event: TsuruEventInfo = await response.json();
-    return event;
-  }, [fetch, eventID]);
-};
-
-const useTsuruEventKinds = () => {
-  const fetch = useFetch();
-  return useAsync(async () => {
-    const response = await fetch(`/events/kinds`);
-    if (response.status > 299) {
-      throw new Error(
-        `could not fetch event, ${response.statusText} (${response.status})`
-      );
-    }
-
-    const kinds: Array<TsuruEventKind> = await response.json();
-    return kinds;
-  }, [fetch]);
-};
+const useTsuruEventKinds = () =>
+  useJSON<Array<TsuruEventKind>>(`/events/kinds`, "event kinds");
 
 const useCancelEvent = () => {
   const fetch = useFetch();
