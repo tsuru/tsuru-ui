@@ -18,7 +18,10 @@ const processFake: any = {
   },
 };
 
-window.process = processFake;
+// Only where none exists: the tests run with the real one.
+if (!window.process) {
+  window.process = processFake;
+}
 
 export type AppLogTarget = { app?: string; job?: string };
 

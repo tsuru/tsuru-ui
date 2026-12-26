@@ -53,6 +53,45 @@ test("fills the buffer with rpaas lines and skips bad ones", async () => {
   ]);
 });
 
+const chunked = (chunks: string[]) => {
+  const encoder = new TextEncoder();
+  return new Response(
+    new ReadableStream({
+      start(controller) {
+        chunks.forEach((chunk) => controller.enqueue(encoder.encode(chunk)));
+        controller.close();
+      },
+    })
+  );
+};
+
+test("streams rpaas lines and joins a line split across chunks", async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValue(
+      chunked([
+        "2024-01-01 [pod-1][ngi",
+        "nx] GET /a\n2024-01-02 [pod-2][nginx] GET /b\n",
+      ])
+    );
+  const target = { service: "rpaasv2", instance: "streamed" };
+  rpaasStreamer.start({ fetch, target, filter: { pod: "pod-1" } });
+  await vi.waitFor(() => expect(rpaasStreamer.buffer).toHaveLength(2));
+
+  expect(fetch).toHaveBeenCalledWith(
+    "/1.20/services/rpaasv2/resources/streamed/log?lines=10&follow=1&pod=pod-1",
+    expect.objectContaining({ signal: expect.any(AbortSignal) })
+  );
+  expect(rpaasStreamer.buffer).toMatchObject([
+    { primary: "pod-1", secondary: "nginx", message: "GET /a" },
+    { primary: "pod-2", secondary: "nginx", message: "GET /b" },
+  ]);
+  expect(rpaasStreamer.buffer[0].id! < rpaasStreamer.buffer[1].id!).toBe(true);
+
+  rpaasStreamer.forceStop();
+  expect(rpaasStreamer.abortController).toBeNull();
+});
+
 describe("parseJSONLines", () => {
   const log = (Message: string) => ({ Message });
 

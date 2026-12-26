@@ -1,5 +1,11 @@
-import { fetchJSON, fetchList } from "./fetchJSON";
+import { renderHook, waitFor } from "@testing-library/react";
+import { fetchJSON, fetchList, useJSON, useList } from "./fetchJSON";
 import { readMessages } from "./stream";
+import { useFetch } from "../contexts/auth";
+
+vi.mock("../contexts/auth", () => ({
+  useFetch: vi.fn(),
+}));
 
 const fetchOf = (response: Response) => vi.fn().mockResolvedValue(response);
 
@@ -59,5 +65,46 @@ describe("readMessages", () => {
     );
     expect(messages).toEqual(["ok"]);
     info.mockRestore();
+  });
+});
+
+describe("useJSON and useList", () => {
+  test("loads again when the path or the reload key changes", async () => {
+    const fetch = vi.fn(
+      async (path: string) => new Response(JSON.stringify({ path }))
+    );
+    vi.mocked(useFetch).mockReturnValue(fetch);
+
+    const { result, rerender } = renderHook(
+      ({ id, key }) => useJSON<{ path: string }>(`/jobs/${id}`, "job", key),
+      { initialProps: { id: "a", key: 0 } }
+    );
+    await waitFor(() =>
+      expect(result.current.value).toEqual({ path: "/jobs/a" })
+    );
+
+    rerender({ id: "a", key: 0 });
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    rerender({ id: "b", key: 0 });
+    await waitFor(() =>
+      expect(result.current.value).toEqual({ path: "/jobs/b" })
+    );
+
+    rerender({ id: "b", key: 1 });
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(3));
+  });
+
+  test("useList gives an empty list for a 204 and the error for a failure", async () => {
+    const fetch = vi.fn(async () => new Response(null, { status: 204 }));
+    vi.mocked(useFetch).mockReturnValue(fetch);
+    const { result: empty } = renderHook(() => useList("/apps", "apps"));
+    await waitFor(() => expect(empty.current.value).toEqual([]));
+
+    fetch.mockRejectedValue(new Error("forbidden"));
+    const { result: failed } = renderHook(() => useList("/pools", "pools"));
+    await waitFor(() =>
+      expect(failed.current.error?.message).toBe("forbidden")
+    );
   });
 });
