@@ -9,7 +9,7 @@ import {
   Tooltip,
 } from "@mui/material";
 import { ContentCopy, CheckCircle } from "@mui/icons-material";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import SyntaxHighlighter from "./SyntaxHighlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 
 type CodeBlockProps = {
