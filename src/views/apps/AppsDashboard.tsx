@@ -1,4 +1,11 @@
-import { ChangeEvent, FunctionComponent, ReactNode, useState } from "react";
+import {
+  ChangeEvent,
+  FunctionComponent,
+  lazy,
+  ReactNode,
+  Suspense,
+  useState,
+} from "react";
 import Breadcrumbs from "@mui/material/Breadcrumbs";
 import Typography from "@mui/material/Typography";
 import Stack from "@mui/material/Stack";
@@ -17,7 +24,10 @@ import { Add, ExpandMore, List, Apps } from "@mui/icons-material";
 import { useAppsResume } from "../../hooks/app";
 import { useInterval, useTitle } from "react-use";
 import config from "../../config";
-import TableAppList from "../../components/apps/TableAppList";
+
+// The table brings the data grid, which the card mode never needs.
+const loadTableAppList = () => import("../../components/apps/TableAppList");
+const TableAppList = lazy(loadTableAppList);
 
 type AppGroup = {
   title: string;
@@ -52,6 +62,11 @@ const AppsDashboard: FunctionComponent = () => {
   const apps = useAppsResume();
   useTitle("Apps");
 
+  // Start the download while the app list loads, not after it.
+  if (visualization !== "cards") {
+    loadTableAppList();
+  }
+
   if (apps.error) {
     return <DisplayError error={apps.error} />;
   }
@@ -80,7 +95,11 @@ const AppsDashboard: FunctionComponent = () => {
       );
     });
   } else {
-    displayElem = <TableAppList rows={filteredApps} />;
+    displayElem = (
+      <Suspense fallback={<Loading />}>
+        <TableAppList rows={filteredApps} />
+      </Suspense>
+    );
   }
 
   const onSearchChanged = (v: ChangeEvent<HTMLInputElement>) => {

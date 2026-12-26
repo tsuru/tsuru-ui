@@ -1,45 +1,52 @@
-import { FunctionComponent } from "react";
-
+import { FunctionComponent, lazy, Suspense } from "react";
 import AppsDashboard from "./apps/AppsDashboard";
-import AppView from "./apps/AppView";
-
 import { Route, Routes } from "react-router-dom";
-import AppDeployInfo from "./apps/AppDeployInfo";
-import EventListView from "./events/EventListView";
-import EventInfoView from "./events/EventInfoView";
-import DeployListView from "./events/DeployListView";
-import JobsDashboard from "./jobs/JobsDashboard";
-import ServiceInstancesDashboard from "./services/ServiceInstancesDashboard";
 import DatabaseIcon from "../components/services/DatabaseIcon";
-import RPaaSView from "./rpaas/RPaaSView";
-import ACLView from "./acl/ACLView";
-import ACLAddRuleView from "./acl/ACLAddRuleView";
-import VolumesDashboard from "./volumes/VolumesDashboard";
-import VolumeView from "./volumes/VolumeView";
-import GenericServiceInstanceView from "./services/GenericServiceInstanceView";
 import config from "../config";
-import TokenView from "./auth/TokenView";
-import TokenListView from "./auth/TokenListView";
-import ClusterListView from "./provisioner/ClusterListView";
-import ClusterView from "./provisioner/ClusterView";
-import PoolListView from "./provisioner/PoolListView";
-import PoolView from "./provisioner/PoolView";
-import PlatformListView from "./provisioner/PlatformListView";
-import UserInfoView from "./auth/UserInfoView";
-import AppCreateWizard from "./apps/AppCreateWizard";
-import AppUnitList from "./apps/AppsUnitList";
-import TeamsListView from "./auth/TeamsListView";
-import TeamView from "./auth/TeamView";
-import JobView from "./jobs/JobView";
-import AppStartView from "./apps/AppStartView";
-import AppStopView from "./apps/AppStopView";
-import AppRestartView from "./apps/AppRestartView";
-import AppScaleView from "./apps/AppScaleView";
-import AppEnvVarsView from "./apps/AppEnvVarsView";
-import AppCNameAddView from "./apps/AppCNameAddView";
-import AppServiceBindAddView from "./apps/AppServiceBindAddView";
-import AppVolumeBindAddView from "./apps/AppVolumeBindAddView";
-import EventCancelView from "./events/EventCancelView";
+import Loading from "./Loading";
+
+// The landing page stays in the first chunk. Every other view loads on demand.
+const AppView = lazy(() => import("./apps/AppView"));
+const AppDeployInfo = lazy(() => import("./apps/AppDeployInfo"));
+const EventListView = lazy(() => import("./events/EventListView"));
+const EventInfoView = lazy(() => import("./events/EventInfoView"));
+const DeployListView = lazy(() => import("./events/DeployListView"));
+const JobsDashboard = lazy(() => import("./jobs/JobsDashboard"));
+const ServiceInstancesDashboard = lazy(
+  () => import("./services/ServiceInstancesDashboard")
+);
+const RPaaSView = lazy(() => import("./rpaas/RPaaSView"));
+const ACLView = lazy(() => import("./acl/ACLView"));
+const ACLAddRuleView = lazy(() => import("./acl/ACLAddRuleView"));
+const VolumesDashboard = lazy(() => import("./volumes/VolumesDashboard"));
+const VolumeView = lazy(() => import("./volumes/VolumeView"));
+const GenericServiceInstanceView = lazy(
+  () => import("./services/GenericServiceInstanceView")
+);
+const TokenView = lazy(() => import("./auth/TokenView"));
+const TokenListView = lazy(() => import("./auth/TokenListView"));
+const ClusterListView = lazy(() => import("./provisioner/ClusterListView"));
+const ClusterView = lazy(() => import("./provisioner/ClusterView"));
+const PoolListView = lazy(() => import("./provisioner/PoolListView"));
+const PoolView = lazy(() => import("./provisioner/PoolView"));
+const PlatformListView = lazy(() => import("./provisioner/PlatformListView"));
+const UserInfoView = lazy(() => import("./auth/UserInfoView"));
+const AppCreateWizard = lazy(() => import("./apps/AppCreateWizard"));
+const AppUnitList = lazy(() => import("./apps/AppsUnitList"));
+const TeamsListView = lazy(() => import("./auth/TeamsListView"));
+const TeamView = lazy(() => import("./auth/TeamView"));
+const JobView = lazy(() => import("./jobs/JobView"));
+const AppStartView = lazy(() => import("./apps/AppStartView"));
+const AppStopView = lazy(() => import("./apps/AppStopView"));
+const AppRestartView = lazy(() => import("./apps/AppRestartView"));
+const AppScaleView = lazy(() => import("./apps/AppScaleView"));
+const AppEnvVarsView = lazy(() => import("./apps/AppEnvVarsView"));
+const AppCNameAddView = lazy(() => import("./apps/AppCNameAddView"));
+const AppServiceBindAddView = lazy(
+  () => import("./apps/AppServiceBindAddView")
+);
+const AppVolumeBindAddView = lazy(() => import("./apps/AppVolumeBindAddView"));
+const EventCancelView = lazy(() => import("./events/EventCancelView"));
 
 type TsuruRouterProps = {};
 
@@ -134,76 +141,81 @@ const TsuruRouter: FunctionComponent<TsuruRouterProps> = () => {
   }
 
   return (
-    <Routes>
-      <Route path="/" element={<AppsDashboard />} />
-      <Route path="/apps" element={<AppsDashboard />} />
-      <Route path="/apps/units" element={<AppUnitList />} />
-      <Route path="/apps/_create" element={<AppCreateWizard />} />
-      <Route path="/apps/:name" element={<AppView />} />
-      <Route path="/apps/:name/start" element={<AppStartView />} />
-      <Route path="/apps/:name/stop" element={<AppStopView />} />
-      <Route path="/apps/:name/restart" element={<AppRestartView />} />
-      <Route path="/apps/:name/scale/:process" element={<AppScaleView />} />
-      <Route path="/apps/:name/envs" element={<AppEnvVarsView />} />
-      <Route path="/apps/:name/cnames/add" element={<AppCNameAddView />} />
-      <Route
-        path="/apps/:name/services/add"
-        element={<AppServiceBindAddView />}
-      />
-      <Route
-        path="/apps/:name/volumes/add"
-        element={<AppVolumeBindAddView />}
-      />
-      {/* Keep this catch-all tab route last among /apps/:name/* routes */}
-      <Route path="/apps/:name/:tab" element={<AppView />} />
-      <Route path="/apps/:app/deploys/:deployID" element={<AppDeployInfo />} />
-      <Route path="/apps/:app/events/:eventID" element={<EventInfoView />} />
-      <Route path="/events" element={<EventListView />} />
-      <Route path="/events/:eventID/cancel" element={<EventCancelView />} />
-      <Route path="/events/:eventID" element={<EventInfoView />} />
-      <Route path="/deploys" element={<DeployListView />} />
-      <Route path="/jobs" element={<JobsDashboard />} />
-      <Route path="/jobs/:id" element={<JobView />} />
-      <Route path="/jobs/:id/:tab" element={<JobView />} />
-      <Route path="/volumes" element={<VolumesDashboard />} />
-      <Route path="/volumes/:volumeID" element={<VolumeView />} />
-      {serviceRoutes}
+    <Suspense fallback={<Loading />}>
+      <Routes>
+        <Route path="/" element={<AppsDashboard />} />
+        <Route path="/apps" element={<AppsDashboard />} />
+        <Route path="/apps/units" element={<AppUnitList />} />
+        <Route path="/apps/_create" element={<AppCreateWizard />} />
+        <Route path="/apps/:name" element={<AppView />} />
+        <Route path="/apps/:name/start" element={<AppStartView />} />
+        <Route path="/apps/:name/stop" element={<AppStopView />} />
+        <Route path="/apps/:name/restart" element={<AppRestartView />} />
+        <Route path="/apps/:name/scale/:process" element={<AppScaleView />} />
+        <Route path="/apps/:name/envs" element={<AppEnvVarsView />} />
+        <Route path="/apps/:name/cnames/add" element={<AppCNameAddView />} />
+        <Route
+          path="/apps/:name/services/add"
+          element={<AppServiceBindAddView />}
+        />
+        <Route
+          path="/apps/:name/volumes/add"
+          element={<AppVolumeBindAddView />}
+        />
+        {/* Keep this catch-all tab route last among /apps/:name/* routes */}
+        <Route path="/apps/:name/:tab" element={<AppView />} />
+        <Route
+          path="/apps/:app/deploys/:deployID"
+          element={<AppDeployInfo />}
+        />
+        <Route path="/apps/:app/events/:eventID" element={<EventInfoView />} />
+        <Route path="/events" element={<EventListView />} />
+        <Route path="/events/:eventID/cancel" element={<EventCancelView />} />
+        <Route path="/events/:eventID" element={<EventInfoView />} />
+        <Route path="/deploys" element={<DeployListView />} />
+        <Route path="/jobs" element={<JobsDashboard />} />
+        <Route path="/jobs/:id" element={<JobView />} />
+        <Route path="/jobs/:id/:tab" element={<JobView />} />
+        <Route path="/volumes" element={<VolumesDashboard />} />
+        <Route path="/volumes/:volumeID" element={<VolumeView />} />
+        {serviceRoutes}
 
-      <Route
-        path="/services"
-        element={
-          <ServiceInstancesDashboard
-            excludeServices={nonGenericServices}
-            label="Services"
-            showServiceName
-          />
-        }
-      />
+        <Route
+          path="/services"
+          element={
+            <ServiceInstancesDashboard
+              excludeServices={nonGenericServices}
+              label="Services"
+              showServiceName
+            />
+          }
+        />
 
-      <Route
-        path="/services/:service/:instanceName"
-        element={<GenericServiceInstanceView />}
-      />
+        <Route
+          path="/services/:service/:instanceName"
+          element={<GenericServiceInstanceView />}
+        />
 
-      <Route
-        path="/services/:service/:instanceName/:tab"
-        element={<GenericServiceInstanceView />}
-      />
+        <Route
+          path="/services/:service/:instanceName/:tab"
+          element={<GenericServiceInstanceView />}
+        />
 
-      <Route path="/user" element={<UserInfoView />} />
-      <Route path="/tokens" element={<TokenListView />} />
-      <Route path="/tokens/:id" element={<TokenView />} />
+        <Route path="/user" element={<UserInfoView />} />
+        <Route path="/tokens" element={<TokenListView />} />
+        <Route path="/tokens/:id" element={<TokenView />} />
 
-      <Route path="/teams" element={<TeamsListView />} />
-      <Route path="/teams/:id" element={<TeamView />} />
+        <Route path="/teams" element={<TeamsListView />} />
+        <Route path="/teams/:id" element={<TeamView />} />
 
-      <Route path="/admin/clusters" element={<ClusterListView />} />
-      <Route path="/admin/clusters/:id" element={<ClusterView />} />
+        <Route path="/admin/clusters" element={<ClusterListView />} />
+        <Route path="/admin/clusters/:id" element={<ClusterView />} />
 
-      <Route path="/admin/pools" element={<PoolListView />} />
-      <Route path="/admin/pools/:id" element={<PoolView />} />
-      <Route path="/platforms" element={<PlatformListView />} />
-    </Routes>
+        <Route path="/admin/pools" element={<PoolListView />} />
+        <Route path="/admin/pools/:id" element={<PoolView />} />
+        <Route path="/platforms" element={<PlatformListView />} />
+      </Routes>
+    </Suspense>
   );
 };
 
