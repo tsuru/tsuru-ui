@@ -18,7 +18,7 @@ import {
 } from "@mui/material";
 import Link from "../../components/base/MuiLink";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import Console from "../../components/base/Console";
+import DeployLogViewer from "../../components/deploys/DeployLogViewer";
 import DisplayError from "../../components/base/DisplayError";
 import Title from "../../components/base/Title";
 import {
@@ -686,14 +686,7 @@ const AppScaleView = () => {
                 </Alert>
               )}
 
-              {stream && (
-                <Box sx={{ mt: 2 }}>
-                  <Typography variant="subtitle2" gutterBottom>
-                    Output:
-                  </Typography>
-                  <Console>{stream}</Console>
-                </Box>
-              )}
+              {stream && <DeployLogViewer log={stream} />}
 
               {error && <DisplayError error={error} />}
 

@@ -25,7 +25,7 @@ import {
   Rocket,
   Terminal,
 } from "@mui/icons-material";
-import Console from "../base/Console";
+import DeployLogViewer from "./DeployLogViewer";
 import { RollbackStreamState } from "../../hooks/app";
 
 type RollbackDialogProps = {
@@ -416,16 +416,9 @@ const RollbackDialog: FunctionComponent<RollbackDialogProps> = ({
                     sx={{
                       maxHeight: 280,
                       overflow: "auto",
-                      borderRadius: 2,
-                      border: `1px solid ${alpha(theme.palette.divider, 0.1)}`,
-                      "& pre": {
-                        m: 0,
-                        borderRadius: 2,
-                        maxHeight: "none",
-                      },
                     }}
                   >
-                    <Console>{stream}</Console>
+                    <DeployLogViewer log={stream} />
                   </Box>
                 </Box>
               )}

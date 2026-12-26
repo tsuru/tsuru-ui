@@ -28,7 +28,7 @@ import {
 } from "@mui/icons-material";
 
 import Link from "../../components/base/MuiLink";
-import Console from "../../components/base/Console";
+import DeployLogViewer from "../../components/deploys/DeployLogViewer";
 import CodeBlock from "../../components/base/CodeBlock";
 import MethodSelectionStepBase from "../../components/wizard/MethodSelectionStep";
 import { CreateMethod, MethodMessages } from "../../components/wizard/types";
@@ -451,7 +451,7 @@ resource "tsuru_service_instance_bind" "app_bind" {
                       ? `Service instance bound to ${appName} successfully!`
                       : `Binding service instance to ${appName}...`}
                   </Typography>
-                  <Console>{stream}</Console>
+                  <DeployLogViewer log={stream} />
                   {action.error && (
                     <Alert severity="error" sx={{ mt: 2, borderRadius: 2 }}>
                       {action.error.message}

@@ -14,7 +14,7 @@ import {
   alpha,
   useTheme,
 } from "@mui/material";
-import Console from "../base/Console";
+import DeployLogViewer from "../deploys/DeployLogViewer";
 import { useServiceInstanceUnbind } from "../../hooks/serviceInstance";
 import { useVolumeUnbind } from "../../hooks/volumes";
 
@@ -137,7 +137,7 @@ const UnbindDialog: FunctionComponent<UnbindDialogProps> = ({
                 ? "Unbinding service instance..."
                 : "Unbind completed successfully."}
             </Typography>
-            <Console>{serviceUnbind.stream}</Console>
+            <DeployLogViewer log={serviceUnbind.stream} />
           </Box>
         )}
 
