@@ -1,23 +1,16 @@
 import { render, screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { BrowserRouter } from "react-router-dom";
 import ClusterView from "./ClusterView";
 import * as provisionerHooks from "../../hooks/provisioner";
 import { Cluster } from "../../types/provisioner";
 
-jest.mock("../../hooks/provisioner");
-jest.mock("../../components/base/Console", () => ({
-  __esModule: true,
-  default: ({ children }: { children: string }) => <pre>{children}</pre>,
-}));
-jest.mock("react-router-dom", () => ({
-  ...jest.requireActual("react-router-dom"),
+vi.mock("../../hooks/provisioner");
+vi.mock("react-router-dom", async () => ({
+  ...(await vi.importActual<object>("react-router-dom")),
   useParams: () => ({ id: "local" }),
 }));
 
-const mockUseCluster = provisionerHooks.useCluster as jest.MockedFunction<
-  typeof provisionerHooks.useCluster
->;
+const mockUseCluster = vi.mocked(provisionerHooks.useCluster);
 
 const renderCluster = (cluster: Partial<Cluster>) => {
   mockUseCluster.mockReturnValue({

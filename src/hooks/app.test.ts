@@ -8,17 +8,17 @@ import {
 import { useFetch } from "../contexts/auth";
 
 // Mock the useFetch hook
-jest.mock("../contexts/auth", () => ({
-  useFetch: jest.fn(),
+vi.mock("../contexts/auth", () => ({
+  useFetch: vi.fn(),
 }));
 
-const mockUseFetch = useFetch as jest.MockedFunction<typeof useFetch>;
+const mockUseFetch = vi.mocked(useFetch);
 
 describe("App Scale Hooks", () => {
-  const mockFetch = jest.fn();
+  const mockFetch = vi.fn();
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockUseFetch.mockReturnValue(mockFetch as any);
   });
 
@@ -28,7 +28,7 @@ describe("App Scale Hooks", () => {
         status: 200,
         body: {
           getReader: () => ({
-            read: jest
+            read: vi
               .fn()
               .mockResolvedValueOnce({
                 done: false,
@@ -64,7 +64,7 @@ describe("App Scale Hooks", () => {
         status: 200,
         body: {
           getReader: () => ({
-            read: jest
+            read: vi
               .fn()
               .mockResolvedValueOnce({
                 done: false,
@@ -103,8 +103,8 @@ describe("App Scale Hooks", () => {
 
     test("does not send the action again when fetch changes", async () => {
       const response = { status: 400, statusText: "Bad Request" };
-      const firstFetch = jest.fn().mockResolvedValue(response);
-      const secondFetch = jest.fn().mockResolvedValue(response);
+      const firstFetch = vi.fn().mockResolvedValue(response);
+      const secondFetch = vi.fn().mockResolvedValue(response);
       mockUseFetch.mockReturnValue(firstFetch as any);
 
       const { result, rerender } = renderHook(() =>
@@ -166,7 +166,7 @@ describe("App Scale Hooks", () => {
         status: 200,
         body: {
           getReader: () => ({
-            read: jest
+            read: vi
               .fn()
               .mockResolvedValueOnce({
                 done: false,
@@ -211,7 +211,7 @@ describe("App Scale Hooks", () => {
         status: 200,
         body: {
           getReader: () => ({
-            read: jest
+            read: vi
               .fn()
               .mockResolvedValueOnce({ done: false, value: new Uint8Array() })
               .mockResolvedValueOnce({ done: true }),
@@ -249,7 +249,7 @@ describe("App Scale Hooks", () => {
         status: 200,
         body: {
           getReader: () => ({
-            read: jest
+            read: vi
               .fn()
               .mockResolvedValueOnce({ done: false, value: new Uint8Array() })
               .mockResolvedValueOnce({ done: true }),
@@ -293,7 +293,7 @@ describe("App Scale Hooks", () => {
         status: 200,
         body: {
           getReader: () => ({
-            read: jest
+            read: vi
               .fn()
               .mockResolvedValueOnce({ done: false, value: new Uint8Array() })
               .mockResolvedValueOnce({ done: true }),
@@ -318,7 +318,7 @@ describe("App Scale Hooks", () => {
         status: 200,
         body: {
           getReader: () => ({
-            read: jest
+            read: vi
               .fn()
               .mockResolvedValueOnce({
                 done: false,
@@ -353,7 +353,7 @@ describe("App Scale Hooks", () => {
         status: 200,
         body: {
           getReader: () => ({
-            read: jest
+            read: vi
               .fn()
               .mockResolvedValueOnce({ done: false, value: new Uint8Array() })
               .mockResolvedValueOnce({ done: true }),

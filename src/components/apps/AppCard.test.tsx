@@ -8,10 +8,14 @@ import { BrowserRouter } from "react-router-dom";
 
 // Which pools count as production is deployment-specific, so the card is
 // exercised against a fixture the test controls.
-jest.mock("../../config", () => ({
+vi.mock("../../config", async () => ({
   __esModule: true,
   default: {
-    ...jest.requireActual("../../configDefaults").default,
+    ...(
+      await vi.importActual<typeof import("../../configDefaults")>(
+        "../../configDefaults"
+      )
+    ).default,
   },
 }));
 

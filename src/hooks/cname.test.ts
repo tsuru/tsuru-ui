@@ -2,23 +2,23 @@ import { renderHook, act } from "@testing-library/react";
 import { useAddCName, useSetCertIssuer } from "./app";
 import { useFetch } from "../contexts/auth";
 
-jest.mock("../contexts/auth", () => ({
-  useFetch: jest.fn(),
+vi.mock("../contexts/auth", () => ({
+  useFetch: vi.fn(),
 }));
 
-const mockUseFetch = useFetch as jest.MockedFunction<typeof useFetch>;
+const mockUseFetch = vi.mocked(useFetch);
 
 describe("CNAME Hooks", () => {
-  const mockFetch = jest.fn();
+  const mockFetch = vi.fn();
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockUseFetch.mockReturnValue(mockFetch as any);
   });
 
   describe("useAddCName", () => {
     test("calls POST /1.0/apps/{app}/cname with correct payload", async () => {
-      mockFetch.mockResolvedValue({ status: 200, text: jest.fn() });
+      mockFetch.mockResolvedValue({ status: 200, text: vi.fn() });
 
       const { result } = renderHook(() => useAddCName("my-app"));
 
@@ -36,7 +36,7 @@ describe("CNAME Hooks", () => {
     test("throws on API error", async () => {
       mockFetch.mockResolvedValue({
         status: 400,
-        text: jest.fn().mockResolvedValue("invalid cname"),
+        text: vi.fn().mockResolvedValue("invalid cname"),
         statusText: "Bad Request",
       });
 
@@ -52,7 +52,7 @@ describe("CNAME Hooks", () => {
 
   describe("useSetCertIssuer", () => {
     test("calls PUT /1.24/apps/{app}/certissuer with correct payload", async () => {
-      mockFetch.mockResolvedValue({ status: 200, text: jest.fn() });
+      mockFetch.mockResolvedValue({ status: 200, text: vi.fn() });
 
       const { result } = renderHook(() => useSetCertIssuer("my-app"));
 
@@ -76,7 +76,7 @@ describe("CNAME Hooks", () => {
     test("throws on API error", async () => {
       mockFetch.mockResolvedValue({
         status: 500,
-        text: jest.fn().mockResolvedValue("internal error"),
+        text: vi.fn().mockResolvedValue("internal error"),
         statusText: "Internal Server Error",
       });
 

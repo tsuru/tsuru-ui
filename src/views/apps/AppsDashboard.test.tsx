@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { BrowserRouter } from "react-router-dom";
 
 import AppsDashboard, { groupAppsByRelevance } from "./AppsDashboard";
@@ -7,30 +6,23 @@ import config from "../../config";
 import { AppResume, UnitsResume } from "../../types/app";
 import * as appHooks from "../../hooks/app";
 
-jest.mock("../../hooks/app");
+vi.mock("../../hooks/app");
 
 // Which pools count as production is deployment-specific, so the view is
 // exercised against a fixture the test controls rather than whatever the
 // bundled config happens to ship.
-jest.mock("../../config", () => ({
+vi.mock("../../config", async () => ({
   __esModule: true,
   default: {
-    ...jest.requireActual("../../configDefaults").default,
+    ...(
+      await vi.importActual<typeof import("../../configDefaults")>(
+        "../../configDefaults"
+      )
+    ).default,
   },
 }));
 
-// Reached through DisplayError -> Console. Prism ships untranspiled ESM, which
-// the CRA jest transform does not pick up from node_modules.
-jest.mock("react-syntax-highlighter", () => ({
-  Prism: ({ children }: { children: string }) => <pre>{children}</pre>,
-}));
-jest.mock("react-syntax-highlighter/dist/esm/styles/prism", () => ({
-  materialDark: {},
-}));
-
-const mockUseAppsResume = appHooks.useAppsResume as jest.MockedFunction<
-  typeof appHooks.useAppsResume
->;
+const mockUseAppsResume = vi.mocked(appHooks.useAppsResume);
 
 const units = (overrides: Partial<UnitsResume>): UnitsResume => ({
   ready: 1,
@@ -121,7 +113,7 @@ describe("AppsDashboard", () => {
 
   afterEach(() => {
     window.localStorage.clear();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   test("labels the unhealthy group generically when no production pool is configured", () => {

@@ -1,14 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import DeployLogViewer from "./DeployLogViewer";
-
-// Console pulls in an ESM-only highlighter that jest can't parse.
-jest.mock("../base/Console", () => ({
-  __esModule: true,
-  default: ({ children }: { children: React.ReactNode }) => (
-    <pre>{children}</pre>
-  ),
-}));
 
 describe("DeployLogViewer", () => {
   test("renders action lines with an arrow instead of --->", () => {

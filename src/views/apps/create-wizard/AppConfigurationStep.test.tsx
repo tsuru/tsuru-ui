@@ -1,5 +1,4 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import "@testing-library/jest-dom";
 
 import AppConfigurationStep from "./AppConfigurationStep";
 import config from "../../../config";
@@ -7,36 +6,25 @@ import { Pool } from "../../../types/provisioner";
 import * as provisionerHooks from "../../../hooks/provisioner";
 import * as authHooks from "../../../hooks/auth";
 
-jest.mock("../../../hooks/provisioner");
-jest.mock("../../../hooks/auth");
+vi.mock("../../../hooks/provisioner");
+vi.mock("../../../hooks/auth");
 
 // Pool groups are deployment-specific, so each test sets the fixture it needs
 // on top of the bundled defaults, which ship none.
-jest.mock("../../../config", () => ({
+vi.mock("../../../config", async () => ({
   __esModule: true,
   default: {
-    ...jest.requireActual("../../../configDefaults").default,
+    ...(
+      await vi.importActual<typeof import("../../../configDefaults")>(
+        "../../../configDefaults"
+      )
+    ).default,
   },
 }));
 
-// Reached through DisplayError -> Console. Prism ships untranspiled ESM, which
-// the CRA jest transform does not pick up from node_modules.
-jest.mock("react-syntax-highlighter", () => ({
-  Prism: ({ children }: { children: string }) => <pre>{children}</pre>,
-}));
-jest.mock("react-syntax-highlighter/dist/esm/styles/prism", () => ({
-  materialDark: {},
-}));
-
-const mockUsePools = provisionerHooks.usePools as jest.MockedFunction<
-  typeof provisionerHooks.usePools
->;
-const mockUsePlatforms = provisionerHooks.usePlatforms as jest.MockedFunction<
-  typeof provisionerHooks.usePlatforms
->;
-const mockUseTeams = authHooks.useTeams as jest.MockedFunction<
-  typeof authHooks.useTeams
->;
+const mockUsePools = vi.mocked(provisionerHooks.usePools);
+const mockUsePlatforms = vi.mocked(provisionerHooks.usePlatforms);
+const mockUseTeams = vi.mocked(authHooks.useTeams);
 
 const pool = (name: string, teams: Array<string>): Pool => ({
   Name: name,
@@ -69,15 +57,12 @@ describe("AppConfigurationStep", () => {
 
   afterEach(() => {
     delete config.appPoolGroups;
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("offers the pools of the team directly when no pool groups are configured", () => {
     render(
-      <AppConfigurationStep
-        formData={{ team: "myteam" }}
-        onChange={jest.fn()}
-      />
+      <AppConfigurationStep formData={{ team: "myteam" }} onChange={vi.fn()} />
     );
 
     expect(
@@ -98,10 +83,7 @@ describe("AppConfigurationStep", () => {
     ];
 
     const { rerender } = render(
-      <AppConfigurationStep
-        formData={{ team: "myteam" }}
-        onChange={jest.fn()}
-      />
+      <AppConfigurationStep formData={{ team: "myteam" }} onChange={vi.fn()} />
     );
 
     expect(screen.getByText("Deployment Environment")).toBeInTheDocument();
@@ -110,7 +92,7 @@ describe("AppConfigurationStep", () => {
     rerender(
       <AppConfigurationStep
         formData={{ team: "myteam", poolGroup: "Development" }}
-        onChange={jest.fn()}
+        onChange={vi.fn()}
       />
     );
 

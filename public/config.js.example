@@ -1,7 +1,7 @@
 // Deployment configuration for tsuru-ui.
 //
 // Copy this to `public/config.js` (development) or serve it next to
-// `index.html` as `${PUBLIC_URL}/config.js` (production). It is loaded at boot
+// `index.html` as `/ui/config.js` (production). It is loaded at boot
 // as a native ES module -- not bundled -- and merged over the built-in
 // defaults in `src/configDefaults.ts`, so a rebuild is not needed to change it.
 //
@@ -22,7 +22,7 @@ export default {
   // `server` at that path (e.g. "/api").
   server: "https://tsuru.example.com",
 
-  // Path the UI is served under. Must match the PUBLIC_URL used at build time,
+  // Path the UI is served under. Must match the `base` in vite.config.ts,
   // and is used for the router basename, internal links and the OAuth callback.
   // Use "" when serving from the root of a host.
   prefix: "/ui",
